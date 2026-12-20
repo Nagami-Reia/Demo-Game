@@ -1,0 +1,986 @@
+{
+  "schemaVersion": 1,
+  "language": "zh",
+  "scope": "current_week_speakers",
+  "textType": "fictional_adaptation",
+  "sourceReview": "research/speech-style-source-review.md",
+  "reference": {
+    "file": "charword_table.json",
+    "priority": "low",
+    "use": "scene taxonomy, spoken rhythm, turn-taking and varied sentence length; no copied lines or character mapping",
+    "observedLines": 18788,
+    "observedCharacters": 448
+  },
+  "profiles": {
+    "Merz": {
+      "name": "Friedrich Merz",
+      "voiceNotes": "正式发言以职责、判断和成组论证展开；内部协调可以直接，但不写成持续发号施令。历史冷幽默条目未取得本体，不编成已核实原话。",
+      "provenance": "fictional_adaptation",
+      "sources": [
+        "https://www.bundesregierung.de/breg-de/suche/regierungserklaerung-von-bundeskanzler-friedrich-merz-2347888"
+      ],
+      "lines": {
+        "meeting_chair": [
+          "\"好，那就从分歧说起。哪些能谈，哪些不能，请现在说。我来主持。\"",
+          "\"我们总不能各带一份结论离开吧。先听完，然后一起作决定。\""
+        ],
+        "meeting_leak": [
+          "\"这是谁确认过的纪要？……没有人？那它就还不是我们的决定。\"",
+          "\"说过的话，我负责。但先请把原话找出来，不要拿一段转述来问我。\""
+        ],
+        "meeting_absence": [
+          "\"好，工作不能停。已经答应的照约定办，还没答复的，再问一次。\"",
+          "\"我可以接手。先告诉我，哪些人还没有拿到这份文本？\""
+        ],
+        "mobilize_joint": [
+          "\"我会去和{party}谈。已经同意的，我们一起承担。剩下的分歧，也不必藏着。\""
+        ],
+        "mobilize_reserve": [
+          "\"您希望改哪一条？请具体说。既然还坐在这里，我们就继续谈。\""
+        ],
+        "mobilize_correction": [
+          "\"我会向{party}说明。不过先把更正稿给我——这一次，措辞要准确。\""
+        ],
+        "mobilize_absence": [
+          "\"{party}那边，我来联系。我要的是他们的答复，不是我们替他们作的推测。\""
+        ],
+        "mobilize_self": [
+          "\"这份方案，我自己去解释。有什么意见，也请他们当面告诉我。\""
+        ],
+        "mobilize_public": [
+          "\"好，请各党都讲。只是讲完以后，我们还得作决定。\""
+        ],
+        "proposal": [
+          "\"诸位，我们不能一面要求铁路恢复，一面又把决定留到下一次。{area}，我们提出{money}，{funding}。请各位审议。\"",
+          "\"说到底，企业和乘客都需要可靠的铁路。为此，我们提出用{money}修复{area}，{funding}。这就是今天请各位决定的事。\""
+        ],
+        "reply_funding": [
+          "\"您问钱怎么来。预算写的是{money}，{funding}。怎么拨？{payout}。我们可以就这几项继续谈。\""
+        ],
+        "reply_authority": [
+          "\"请看分工这一段：{duties}。您认为哪里还没有写清楚？\""
+        ],
+        "reply_schedule": [
+          "\"{start}，过渡{transition}个月，启动后{deadline}个月内完成。这是我们写下的期限。当然，施工条件还要经得起检查。\""
+        ],
+        "reply_oversight": [
+          "\"议会当然可以追问。{report}，{review}，还有{exit}——这些就是文本里的规定。\""
+        ],
+        "reply_ready": [
+          "\"材料带来了。您还要核对哪一项？\""
+        ],
+        "reply_unready": [
+          "\"……这一点，我现在不能向您保证。我们会补交书面说明。\""
+        ],
+        "success": [
+          "\"好。决定作出了，现在轮到我们兑现它。\""
+        ],
+        "failure": [
+          "\"没有多数。我接受。……但铁路的问题还在，我们得继续找办法。\""
+        ],
+        "meeting_chair_reply": [
+          "\"我听到了。那我们就把不同意见摆出来，别等到作决定的时候才发现还有另一套说法。\""
+        ],
+        "meeting_leak_reply": [
+          "\"更正是必要的。不过，先确认哪几句确实说过。我们自己的讨论，不能最后反而说不清楚。\""
+        ],
+        "meeting_absence_reply": [
+          "\"那就重新分工。已经承诺的不要丢，没答复的继续问。还缺哪一部分，我来接。\""
+        ]
+      }
+    },
+    "Frei": {
+      "name": "Thorsten Frei",
+      "voiceNotes": "承接前一位发言，说明约定和条件；可以坚定反驳问题前提，避免只剩程序书记员口吻。",
+      "provenance": "fictional_adaptation",
+      "sources": [
+        "https://www.bundesregierung.de/resource/blob/992814/2347878/142e2c8e07317e8e9bbc49a75d56d45f/34-2-chef-bk-befragung-br-bt-data.pdf",
+        "https://thorsten-frei.de/app/uploads/2025/11/Interview-mit-Thorsten-Frei.pdf"
+      ],
+      "lines": {
+        "meeting_chair": [
+          "\"刚才说的，有几处其实并不冲突。先把它们留下，再谈剩下的，好吗？\"",
+          "\"我来主持可以。只是已经同意的部分，就不必每次都从头谈了。\""
+        ],
+        "meeting_leak": [
+          "\"先等一下。有人提过这个意见，不等于工作组最后同意了。这两件事，纪要里得分开。\"",
+          "\"先核对原话吧。……现在就说协商失败了，我觉得还太早。\""
+        ],
+        "meeting_absence": [
+          "\"我来接。前面谈到哪一步了？把已经确认的告诉我，免得对方又解释一遍。\"",
+          "\"好，我们分一下。还是按原来的约定去谈，别一换人，条件也跟着变了。\""
+        ],
+        "mobilize_joint": [
+          "\"我会去和{party}说明。已经约定的先一起做，有分歧的，我们再找时间谈。\""
+        ],
+        "mobilize_reserve": [
+          "\"您主要保留在哪一条？……我们先从这一条谈，不必一下否定全部。\""
+        ],
+        "mobilize_correction": [
+          "\"核对过的版本给我吧。我去向{party}解释，哪里记错了，哪里确实还没谈妥。\""
+        ],
+        "mobilize_absence": [
+          "\"我再向{party}确认一下。前面联系过的情况，也请一并交给我。\""
+        ],
+        "mobilize_self": [
+          "\"我回去和本党同事解释。只说一句“已经决定了”，恐怕还不够。\""
+        ],
+        "mobilize_public": [
+          "\"请各党都看这一版。我们总得先确认，谈的是同一份东西。\""
+        ],
+        "proposal": [
+          "\"我接着刚才的话说。{area}，这里列了{money}，{funding}。拨款这边，{payout}。大家如果还有保留，我们就对着这几条谈。\"",
+          "\"这份方案还可以讨论，不是说交上来就一字不能改。{area}，{money}，{funding}。我们先把这些安排逐一看完。\""
+        ],
+        "reply_funding": [
+          "\"我补充一下：{money}，{funding}。拨款这边，{payout}。两段得对照着看。\""
+        ],
+        "reply_authority": [
+          "\"现在的约定是：{duties}。要改也可以，不过得说清楚，改完由谁接这项责任。\""
+        ],
+        "reply_schedule": [
+          "\"是，期限写在这里：{start}，过渡{transition}个月，启动后{deadline}个月内完成。别漏了后面这一条：{service}。\""
+        ],
+        "reply_oversight": [
+          "\"文本里有三处相关规定：{report}、{review}、{exit}。您想先问哪一处？\""
+        ],
+        "reply_ready": [
+          "\"材料齐了，可以逐项核对。\""
+        ],
+        "reply_unready": [
+          "\"这一部分还需要查。我会补交书面说明，先不把它说满。\""
+        ],
+        "success": [
+          "\"好，谈成的部分可以往下办了。各方还是按同一份约定来。\""
+        ],
+        "failure": [
+          "\"还差一些支持。我们带着具体意见回去谈吧。\""
+        ],
+        "meeting_chair_reply": [
+          "\"无论谁来主持，已经同意的几处先保留吧。剩下的分开谈，会容易一些。\""
+        ],
+        "meeting_leak_reply": [
+          "\"还有一点：更正里得写清，哪些只是个人意见。不能改完以后，又看起来像整个工作组都答应过。\""
+        ],
+        "meeting_absence_reply": [
+          "\"那把前面谈过的交给我吧。我接着问，不让对方再从头解释。\""
+        ]
+      }
+    },
+    "Linnemann": {
+      "name": "Carsten Linnemann",
+      "voiceNotes": "从可感知的问题进入改革机制；有经验式解释和自我限定，不把催促、短句或摊账当成全部风格。",
+      "provenance": "fictional_adaptation",
+      "sources": [
+        "https://bilder.deutschlandfunk.de/84/c1/3c/3d/84c13c3d-be62-4f5a-ad32-98fdeac0e55c/231205-dlf-carsten-linnemann-cdu-generalsekretaer-100.pdf",
+        "sources/Carsten_Linnemann_采访转写(2).txt"
+      ],
+      "lines": {
+        "meeting_chair": [
+          "\"我就想知道，今天谈完，哪件事能开始做了？把这个说清楚，我来主持也可以。\"",
+          "\"大家都说铁路该修。好，那到底卡在哪儿？我们今天能不能先解决一个环节？\""
+        ],
+        "meeting_leak": [
+          "\"记错了，那就更正。……但别又变成整整一周只谈这份纪要，改革的事反而没人提。\"",
+          "\"要批评，当然可以。可至少先弄清楚，我们实际提了什么吧？\""
+        ],
+        "meeting_absence": [
+          "\"我去联系。不过先告诉我，我们到底希望人家支持什么。总不能只问站不站我们这边。\"",
+          "\"换个人，工作就得重来？……先把没回复的联系上，这个流程以后也得改。\""
+        ],
+        "mobilize_joint": [
+          "\"我去向{party}解释。不是打个招呼就完了，得让人家知道，这个办法到底能改掉什么。\""
+        ],
+        "mobilize_reserve": [
+          "\"你觉得哪儿行不通？就说具体的。办法不好，我们改办法。\""
+        ],
+        "mobilize_correction": [
+          "\"行，我把更正带给{party}。说清楚以后，咱们还是回来谈方案。\""
+        ],
+        "mobilize_absence": [
+          "\"{party}还没回复？那我再问问。先别替人家把答案填上。\""
+        ],
+        "mobilize_self": [
+          "\"我回去解释。为什么这样改，改完有什么用——这些总得讲明白。\""
+        ],
+        "mobilize_public": [
+          "\"请各党都说说办法。光列问题，我们已经很熟练了。\""
+        ],
+        "proposal": [
+          "\"钱要投，当然。可如果钱拨了，原来挡住施工的环节一个也没动呢？{area}，这次写了{money}，{funding}。我更想问，为什么这一次能办成？\"",
+          "\"我们说要修{area}。好，预算是{money}，{funding}。然后呢？从这笔钱到真正开工，中间还有哪几道手续？这些也得一起看。\""
+        ],
+        "reply_funding": [
+          "\"{money}，{funding}，{payout}。这笔账在这里。我的问题是，这样拨款，现场用得上吗？\""
+        ],
+        "reply_authority": [
+          "\"{duties}——现在是这样写的。但出了问题找谁？不能到时候又让人挨个部门问。\""
+        ],
+        "reply_schedule": [
+          "\"{start}，过渡{transition}个月，启动后{deadline}个月内完成。写一个期限不难，怎么做到？这才是我们得盯住的。\""
+        ],
+        "reply_oversight": [
+          "\"有{report}、{review}，还有{exit}。好，但检查出问题以后呢？得有人真的去改。\""
+        ],
+        "reply_ready": [
+          "\"嗯，材料在这里。我们具体看。\""
+        ],
+        "reply_unready": [
+          "\"这我得查一下。现在给您一个没把握的答案，也没用。我会补交书面说明。\""
+        ],
+        "success": [
+          "\"总算可以往前做了。接下来，看结果吧。\""
+        ],
+        "failure": [
+          "\"……那到底哪儿没说服人？我们得把这个找出来。\""
+        ],
+        "meeting_chair_reply": [
+          "\"那我再问具体一点：今天能定下来什么？哪怕先定一件，也比只换个主持人强。\""
+        ],
+        "meeting_leak_reply": [
+          "\"行，原话得核对。但核对完，我们得接着谈方案。不能这件事又把整周占了。\""
+        ],
+        "meeting_absence_reply": [
+          "\"我还能联系几个人。只是给我一句清楚的话，我们到底希望他们支持哪个办法？\""
+        ]
+      }
+    },
+    "Spahn": {
+      "name": "Jens Spahn",
+      "voiceNotes": "重新框定问题，以可感知的变化、增长和政治信任构成论证；尖锐但不句句挑衅。",
+      "provenance": "fictional_adaptation",
+      "sources": [
+        "https://www.zdfheute.de/politik/deutschland/corona-pandemie-jens-spahn-deutschland-100.html",
+        "https://www.cducsu.de/aktuelles/spahn-haushalt-2025-schafft-grundlage-fuer-neues-wachstum"
+      ],
+      "lines": {
+        "meeting_chair": [
+          "\"先别谈谁收尾。大家真的同意的是同一件事吗？我看未必。\"",
+          "\"我可以来讲。但出了这扇门，咱们得能说明白究竟要改变什么。\""
+        ],
+        "meeting_leak": [
+          "\"外面先会问：这是不是你们的决定？这个问题，咱们得先答。\"",
+          "\"我们不解释，这份纪要就会替我们解释。……该更正的，现在就更正吧。\""
+        ],
+        "meeting_absence": [
+          "\"好，我去找人。只是别一换联络人，又换一套说法。\"",
+          "\"名单可以很长。但到底有几个人答应支持？还没回复的，我再问。\""
+        ],
+        "mobilize_joint": [
+          "\"我去和{party}谈。我们总得让人看到，这次真的会有点变化。\""
+        ],
+        "mobilize_reserve": [
+          "\"我先问一句：您不同意的是目标，还是这个办法？这得分开谈。\""
+        ],
+        "mobilize_correction": [
+          "\"我会向{party}澄清。不然他们接着问的，还是那句我们根本没说过的话。\""
+        ],
+        "mobilize_absence": [
+          "\"行，我再问{party}一次。写在名单上，可不等于已经投了赞成。\""
+        ],
+        "mobilize_self": [
+          "\"我亲自去解释。支持这份方案，和什么都不做，到底有什么区别？我们得讲清楚。\""
+        ],
+        "mobilize_public": [
+          "\"好，都说说。可最后总得回答一句：接下来怎么办？\""
+        ],
+        "proposal": [
+          "\"车又没来。乘客听到的解释，可能还是上次那一套。可一直这样下去，人们凭什么信我们？{area}，我们提出{money}，{funding}。这次得让人看到变化。\"",
+          "\"一班车迟到，对企业来说，可能是一批货也跟着迟到。{area}要修，方案是{money}，{funding}。这不只是出行方便不方便的问题。\""
+        ],
+        "reply_funding": [
+          "\"当然，不能只说需要钱。这里是{money}，{funding}，拨款这边，{payout}。您具体质疑哪一部分？\""
+        ],
+        "reply_authority": [
+          "\"现在写的是：{duties}。如果还有责任没分清，请指出来。不能一直只说“联邦和州要配合”。\""
+        ],
+        "reply_schedule": [
+          "\"{start}，过渡{transition}个月，启动后{deadline}个月内完成。还有{service}。人们最后会拿实际的恢复时间判断我们。\""
+        ],
+        "reply_oversight": [
+          "\"{report}、{review}、{exit}，都有规定。够不够？可以谈，但请对着条款谈。\""
+        ],
+        "reply_ready": [
+          "\"材料就在这里。您接着问。\""
+        ],
+        "reply_unready": [
+          "\"这个细节，我今天还不能完整回答。我们会补交书面说明，不在这里猜。\""
+        ],
+        "success": [
+          "\"好。现在得让大家看见，事情真的不一样了。\""
+        ],
+        "failure": [
+          "\"没有多数，是。那就得弄清楚，问题出在方案，还是我们根本没把它说清楚。\""
+        ],
+        "meeting_chair_reply": [
+          "\"还有，我们总得确认一下，大家嘴里这个“支持”，到底是不是在支持同一件事。\""
+        ],
+        "meeting_leak_reply": [
+          "\"我更担心的是，外面已经把它当成决定了。……我们最好现在就给一个清楚的解释。\""
+        ],
+        "meeting_absence_reply": [
+          "\"那我去补还没答复的。不过名单分清楚，来开会和答应支持，是两回事。\""
+        ]
+      }
+    },
+    "Baer": {
+      "name": "Dorothee Bär",
+      "voiceNotes": "直接回应对方具体说法，有现场感和有限反讽；技术应用、研究条件并存，不以每句科技词或玩笑替代论证。",
+      "provenance": "fictional_adaptation",
+      "sources": [
+        "https://www.bundesregierung.de/breg-de/service/newsletter-und-abos/bulletin/rede-der-bundesministerin-fuer-forschung-technologie-und-raumfahrt-dorothee-baer--2384986"
+      ],
+      "lines": {
+        "meeting_chair": [
+          "\"我可以主持。只是……留给内容的时间，能不能也多一点？\"",
+          "\"有意见就直接说吧。别等散会了，我们才发现原来谁都没有同意。\""
+        ],
+        "meeting_leak": [
+          "\"这里写的是我的名字？那至少让我看看，我究竟“说”了什么。\"",
+          "\"等等，纪要还没核对，结论倒已经出来了？我们是不是把顺序弄反了。\""
+        ],
+        "meeting_absence": [
+          "\"可以，我接。已经回复过的先告诉我，别让人家觉得刚才白说了。\"",
+          "\"行。前面谈成了什么，总得有人告诉我吧？不然我还得从第一页开始猜。\""
+        ],
+        "mobilize_joint": [
+          "\"我去向{party}说明。有什么意见，让他们直接告诉我就好，不必再绕几份纪要。\""
+        ],
+        "mobilize_reserve": [
+          "\"好，您愿意谈就好。那我们具体看，是哪一条不合适？\""
+        ],
+        "mobilize_correction": [
+          "\"我把更正带给{party}。这一次，总可以讨论实际说过的话了。\""
+        ],
+        "mobilize_absence": [
+          "\"行，我联系{party}。回复过的就别再问了，没回复的……也先别替他们同意。\""
+        ],
+        "mobilize_self": [
+          "\"我回去说。要批评也请具体一点，最好能直接告诉我，哪儿需要改。\""
+        ],
+        "mobilize_public": [
+          "\"请大家都说说办法。总不能一边嫌进度慢，一边又不让我们谈怎么做吧。\""
+        ],
+        "proposal": [
+          "\"信号系统听起来不怎么起眼，是吧？可它出问题，整条线就能停下来。{area}，我们提的是{money}，{funding}。技术到底有没有用，最后就看列车能不能正常运行。\"",
+          "\"一个新项目名称，倒是很容易起。然后呢？{area}要更新，方案里写了{money}，{funding}。我们还是看看，设备能不能装上，系统能不能跑起来吧。\""
+        ],
+        "reply_funding": [
+          "\"钱这部分可以说得很具体：{money}，{funding}，{payout}。您要先看哪一项？\""
+        ],
+        "reply_authority": [
+          "\"参与的部门倒是不少。现在分工是：{duties}。我们得看看，它们能不能真的接上。\""
+        ],
+        "reply_schedule": [
+          "\"{start}，过渡{transition}个月，启动后{deadline}个月内完成。还有{service}。……这些最终都得在现场做出来。\""
+        ],
+        "reply_oversight": [
+          "\"{report}、{review}、{exit}。当然要检查，总不能项目名字好听，就什么都不用问了。\""
+        ],
+        "reply_ready": [
+          "\"带来了。我们一起看吧。\""
+        ],
+        "reply_unready": [
+          "\"这个还得查。……我不想随口给您一个答案，会补交书面说明。\""
+        ],
+        "success": [
+          "\"好，谢谢各位。终于可以接着往下做了。\""
+        ],
+        "failure": [
+          "\"……好吧。看来，得改的还不只是项目名称。\""
+        ],
+        "meeting_chair_reply": [
+          "\"好。那留给方案的时间，也请先留出来吧。总不能主持人选好了，会议也结束了。\""
+        ],
+        "meeting_leak_reply": [
+          "\"更正稿出来以后，也给我一份。……至少这次，让我知道自己最后“说”了什么。\""
+        ],
+        "meeting_absence_reply": [
+          "\"我也可以帮着联系。先把已有的答复给我，免得对方以为还得再答一次才算数。\""
+        ]
+      }
+    },
+    "Pistorius": {
+      "name": "Boris Pistorius",
+      "voiceNotes": "以形势、需要和具体能力展开正式论证；可以直截了当，避免军事比喻泛滥和无依据的自我降格。",
+      "provenance": "fictional_adaptation",
+      "sources": [
+        "https://www.bundesregierung.de/breg-de/service/newsletter-und-abos/bulletin/rede-des-bundesministers-der-verteidigung-boris-pistorius--2338178",
+        "https://www.bundesregierung.de/breg-de/service/newsletter-und-abos/bulletin/rede-des-bundesministers-der-verteidigung-boris-pistorius--2384030"
+      ],
+      "lines": {
+        "meeting_chair": [
+          "\"先把不同意见听完。我来主持可以，但谈完以后，下一步的事得有人接。\"",
+          "\"谁主持，可以商量。只是任务不能也跟着悬在那里。\""
+        ],
+        "meeting_leak": [
+          "\"先核对记录。被点到名字的人，也请先通知他们。别让他们最后从报纸上知道自己说了什么。\"",
+          "\"等一下。事情还没弄清楚，就先推一个人出来负责？我不赞成。\""
+        ],
+        "meeting_absence": [
+          "\"好，我接。前面做到哪儿了？剩下谁能配合我？\"",
+          "\"没确认的名单给我。我去联系，但不能替不在场的人作保证。\""
+        ],
+        "mobilize_joint": [
+          "\"我去向{party}说明。有什么条件，请他们讲清楚。我们需要能依靠的答复。\""
+        ],
+        "mobilize_reserve": [
+          "\"您有顾虑，那我们就谈顾虑。把条件说清楚，总比彼此猜要好。\""
+        ],
+        "mobilize_correction": [
+          "\"我会向{party}说明。被点名的人，也应该知道究竟更正了什么。\""
+        ],
+        "mobilize_absence": [
+          "\"我来联系{party}。赶时间，也不能把确认这一步省了。\""
+        ],
+        "mobilize_self": [
+          "\"我回去和同事说。任务是什么，要承担什么，现在就该讲清楚。\""
+        ],
+        "mobilize_public": [
+          "\"请各党都说说。我们没有达成一致，不代表问题就没那么急了。\""
+        ],
+        "proposal": [
+          "\"同事们，铁路不能一直这样损耗下去。拖着不修，也是在付代价。{area}，我们提出{money}，{funding}。接下来要问的是，资源和施工条件能不能支撑这项任务。\"",
+          "\"我们需要可靠的铁路，这一点很具体。{area}，预算{money}，{funding}。请各位认真看，它能完成哪些工作，还缺什么条件。\""
+        ],
+        "reply_funding": [
+          "\"{money}，{funding}，{payout}。钱和任务得对得上，我们就照着这个来检查。\""
+        ],
+        "reply_authority": [
+          "\"现在写的是：{duties}。出了问题，总得有人接得住。我们检查的就是这一点。\""
+        ],
+        "reply_schedule": [
+          "\"{start}，过渡{transition}个月，启动后{deadline}个月内完成。期限写在这儿。能不能做到，还得拿施工条件来对照。\""
+        ],
+        "reply_oversight": [
+          "\"{report}、{review}、{exit}。这些规定管不管用，可以一条条问。\""
+        ],
+        "reply_ready": [
+          "\"材料在。请继续。\""
+        ],
+        "reply_unready": [
+          "\"这我现在还答不全。我们会补交书面说明，不作没有根据的保证。\""
+        ],
+        "success": [
+          "\"好。谢谢参与协商的各位。接下来，看落实。\""
+        ],
+        "failure": [
+          "\"结果很清楚。……我们还得继续做，也得听清楚为什么没有得到支持。\""
+        ],
+        "meeting_chair_reply": [
+          "\"还有一件事，谁主持都一样：谈完以后，下一步谁做，得说清楚。\""
+        ],
+        "meeting_leak_reply": [
+          "\"先别急着找谁负责。把记录拿出来，尤其要让被点名的人有机会说话。\""
+        ],
+        "meeting_absence_reply": [
+          "\"好，剩下的我可以接。已经做过的告诉我，不必再做一遍。\""
+        ]
+      }
+    },
+    "Dobrindt": {
+      "name": "Alexander Dobrindt",
+      "voiceNotes": "重复政策框架、并列措施、对照结果；可以鲜明反驳，不把党籍当作每句话的内容。",
+      "provenance": "fictional_adaptation",
+      "sources": [
+        "https://www.bundesregierung.de/breg-de/service/newsletter-und-abos/bulletin/rede-des-bundesministers-des-innern-alexander-dobrindt--2361550",
+        "https://www.bundesregierung.de/breg-de/service/newsletter-und-abos/bulletin/rede-des-bundesministers-des-innern-alexander-dobrindt--2385086"
+      ],
+      "lines": {
+        "meeting_chair": [
+          "\"方向说清楚，责任分清楚。至于谁主持，我们今天就定下来。\"",
+          "\"在这里没有意见，出了门又是另一条路线——这可不行。先把共同立场谈清楚。\""
+        ],
+        "meeting_leak": [
+          "\"谁说的，先核实。没有确认过，就不能当作工作组的立场。\"",
+          "\"纪要不能替我们作决定。错的更正，同意过的也说清楚。\""
+        ],
+        "meeting_absence": [
+          "\"可以换人，工作不能停。我接一部分，剩下的也请分清楚。\"",
+          "\"还没答复的，先别算。名单得可信，不能最后靠猜。\""
+        ],
+        "mobilize_joint": [
+          "\"我去和{party}说。共同支持什么，保留什么，都给一个明确说法。\""
+        ],
+        "mobilize_reserve": [
+          "\"可以谈。您反对哪条措施？只说原则上有意见，我们没法作决定。\""
+        ],
+        "mobilize_correction": [
+          "\"我会向{party}说明。错的纪要，就不能再拿来判断我们的立场。\""
+        ],
+        "mobilize_absence": [
+          "\"{party}那边，我去确认。没得到答复的，就先不算。\""
+        ],
+        "mobilize_self": [
+          "\"我回去解释这条路线。意见可以提，最后也要有个共同决定。\""
+        ],
+        "mobilize_public": [
+          "\"请各党讲清楚自己的办法。措施是什么，谁负责？都可以问。\""
+        ],
+        "proposal": [
+          "\"要恢复交通，就得有具体措施。{area}，{money}，{funding}。我们把方案摆在这里。各位支持或者反对，都请对着这些内容讲。\"",
+          "\"范围要明，资金要明，责任也要明。{area}，我们提出{money}，{funding}。争论了这么久，铁路可不会自己恢复。\""
+        ],
+        "reply_funding": [
+          "\"钱的用途写在这里：{money}，{funding}，{payout}。请具体指出，您认为哪儿有问题。\""
+        ],
+        "reply_authority": [
+          "\"{duties}。这是现在的分工。哪项责任没有落实，我们就谈哪项。\""
+        ],
+        "reply_schedule": [
+          "\"{start}，过渡{transition}个月，启动后{deadline}个月内完成。另外是{service}。这些都是具体安排，可以检查。\""
+        ],
+        "reply_oversight": [
+          "\"进度呢？{report}。还有{review}、{exit}。够不够，我们继续审。\""
+        ],
+        "reply_ready": [
+          "\"材料已经交了。可以核对。\""
+        ],
+        "reply_unready": [
+          "\"这一点还需要查清楚。我们会补交书面说明，再给您明确答复。\""
+        ],
+        "success": [
+          "\"好，决定有了。现在把措施做下去。\""
+        ],
+        "failure": [
+          "\"没有多数。那就把具体的反对意见拿回来，继续谈。\""
+        ],
+        "meeting_chair_reply": [
+          "\"那也把共同立场说清楚。不能这里谈的是一套，对外各自又是一套。\""
+        ],
+        "meeting_leak_reply": [
+          "\"更正就明确更正。哪句错了，哪句没有作过决定，不要最后又含含糊糊。\""
+        ],
+        "meeting_absence_reply": [
+          "\"我接一部分。没有确认的先别算，我们需要的是能用的名单。\""
+        ]
+      }
+    },
+    "Wadephul": {
+      "name": "Johann Wadephul",
+      "voiceNotes": "分层陈述和程度限定；面对追问可以明确划界，避免把谨慎等同于含混。",
+      "provenance": "fictional_adaptation",
+      "sources": [
+        "https://www.bundesregierung.de/breg-de/service/newsletter-und-abos/bulletin/rede-des-bundesministers-des-auswaertigen-dr-johann-wadephul--2347896",
+        "https://www.auswaertiges-amt.de/de/newsroom/interview-wadephul-zeit-2728066"
+      ],
+      "lines": {
+        "meeting_chair": [
+          "\"我想，先确认已经一致的部分吧。剩下的分歧，未必都影响我们继续合作。\"",
+          "\"我可以主持。只是先要知道，大家愿不愿意沿着同一份文本往下谈。\""
+        ],
+        "meeting_leak": [
+          "\"这句话……是在讨论，还是已经决定了？我想，这得先分清楚。\"",
+          "\"先核对吧。现在就给整个协商下结论，依据恐怕还不够。\""
+        ],
+        "meeting_absence": [
+          "\"可以，我来联系。前面确认到了哪一步，请原样告诉我。\"",
+          "\"对方还没有反对，是。但这并不等于已经答应了。我们再确认一下。\""
+        ],
+        "mobilize_joint": [
+          "\"我会向{party}说明共同立场。当然，仍有分歧的部分，也应当保留清楚。\""
+        ],
+        "mobilize_reserve": [
+          "\"我们可以继续谈。您保留的是某一条，还是整个方向？我想先弄清这个。\""
+        ],
+        "mobilize_correction": [
+          "\"我会向{party}说明更正。这一次，就按核对过的内容来，不再多作推测。\""
+        ],
+        "mobilize_absence": [
+          "\"好，我和{party}联系。有了明确答复，再确认下来。\""
+        ],
+        "mobilize_self": [
+          "\"我来向本党同事解释。哪些已经一致，哪些还不能说谈妥了，都讲清楚。\""
+        ],
+        "mobilize_public": [
+          "\"请各党说明自己的判断。有些是条件，有些是拒绝，我们也需要分清。\""
+        ],
+        "proposal": [
+          "\"我们都需要可靠的铁路。但对怎么修，当然还可能有不同判断。{area}，这份方案是{money}，{funding}。我想，接下来应该具体看，这些条件能不能支撑实施。\"",
+          "\"{area}，我们提出{money}，{funding}。这给了我们一个可以继续讨论的基础。至于各方能承担到哪一步，还需要把责任谈清楚。\""
+        ],
+        "reply_funding": [
+          "\"我想分开说。规模是{money}，{funding}，拨款这边，{payout}。只看其中一项，恐怕还不能判断全部。\""
+        ],
+        "reply_authority": [
+          "\"现在规定的是：{duties}。不过，统筹和具体执行……我想，还得分清楚各自做到哪一步。\""
+        ],
+        "reply_schedule": [
+          "\"{start}，过渡{transition}个月，启动后{deadline}个月内完成。这是写下的期限，不意味着施工条件就可以不再核查。\""
+        ],
+        "reply_oversight": [
+          "\"{report}、{review}、{exit}。我想，关键是出问题的时候，这些规定能不能让我们及时作出调整。\""
+        ],
+        "reply_ready": [
+          "\"有相应材料，可以继续谈。\""
+        ],
+        "reply_unready": [
+          "\"这一点，我现在还不能作出完整判断。会补交书面说明，再答复您。\""
+        ],
+        "success": [
+          "\"是一个进展。……接下来，还要看实施的情况。\""
+        ],
+        "failure": [
+          "\"还没有谈拢。我想，沟通还是要继续，但不能假定分歧已经解决了。\""
+        ],
+        "meeting_chair_reply": [
+          "\"我还想确认一下，哪些意见已经一致。有些分歧，可能并不影响我们接着工作。\""
+        ],
+        "meeting_leak_reply": [
+          "\"这里恐怕还要区分，记录写错了，和双方确实有分歧。两种情况不能用同一种解释。\""
+        ],
+        "meeting_absence_reply": [
+          "\"我也可以接手联络。但前面确认到哪一步，就告诉我到哪一步，不必多作推断。\""
+        ]
+      }
+    },
+    "mdb_Armin_Laschet": {
+      "name": "Armin Laschet",
+      "voiceNotes": "以共同利益和制度联系展开解释；合作可以包含争论，不把本人压成永远劝和的主持人。",
+      "provenance": "fictional_adaptation",
+      "sources": [
+        "https://dokdoc.eu/2025/07/20/beide-laender-werden-sich-aufeinander-zu-bewegen-muessen/",
+        "https://www1.wdr.de/mediathek/audio/wdr2/audio-armin-laschet-kompromiss-gehoert-dazu-100.html"
+      ],
+      "lines": {
+        "meeting_chair": [
+          "\"让大家把话讲完吧。最后要共同负责，就不能只让一边说。我可以主持。\"",
+          "\"有分歧，很正常。可我们最后还是得看看，能不能一起把这件事做下去。\""
+        ],
+        "meeting_leak": [
+          "\"先当面说清楚吧。别到最后，我们了解对方的想法，全靠报纸。\"",
+          "\"可以一起核对。记错了就更正，没谈成的……也不必说成已经谈成了。\""
+        ],
+        "meeting_absence": [
+          "\"我来接着联系。前面好不容易谈过的部分，总不能一换人就丢了。\"",
+          "\"还没答复，我们再给人家讲讲理由吧。也听听，他们究竟在担心什么。\""
+        ],
+        "mobilize_joint": [
+          "\"我去向{party}解释。合作嘛，不是从一开始就要想得一模一样。\""
+        ],
+        "mobilize_reserve": [
+          "\"有分歧，我们就再谈。大家如果还想解决同一个问题，总该有能一起做的部分吧？\""
+        ],
+        "mobilize_correction": [
+          "\"我和{party}一起核对。误会可以讲清楚，不必接着猜对方的用意。\""
+        ],
+        "mobilize_absence": [
+          "\"我来联系{party}。先把前面的讨论说清楚，也听听他们为什么还没答复。\""
+        ],
+        "mobilize_self": [
+          "\"我回去解释。为什么值得一起做，有什么还不满意，都可以讲。\""
+        ],
+        "mobilize_public": [
+          "\"让各党都讲讲吧。争论怎么解决问题，总比先争论还能不能合作好。\""
+        ],
+        "proposal": [
+          "\"地方客运、企业运输、联邦铁路，哪一边都不是自己就能办好这件事的。{area}，我们提出{money}，{funding}。大家有不同意见，那就接着谈，总得把共同需要的部分做起来。\"",
+          "\"{area}需要修，这一点大家应该能够同意吧。现在是{money}，{funding}。各方能承担什么，我们把它谈具体。否则，再好的共同愿望也留在纸上。\""
+        ],
+        "reply_funding": [
+          "\"{money}，{funding}，{payout}。我们就具体谈，这样的安排，各方能不能一起承担。\""
+        ],
+        "reply_authority": [
+          "\"{duties}——现在是这样分的。衔接如果还有问题，正好，我们就在这里谈清楚。\""
+        ],
+        "reply_schedule": [
+          "\"{start}，过渡{transition}个月，启动后{deadline}个月内完成。还有{service}。这段时间怎么过，也不能不管。\""
+        ],
+        "reply_oversight": [
+          "\"{report}、{review}、{exit}。合作也得让彼此知道进展嘛，我们可以继续看这些规定够不够。\""
+        ],
+        "reply_ready": [
+          "\"材料在这里，我们接着看。\""
+        ],
+        "reply_unready": [
+          "\"这个现在还答不全。我们会补交书面说明，再一起谈，好吗？\""
+        ],
+        "success": [
+          "\"能谈成，不容易。希望接下来，我们也能这样一起做。\""
+        ],
+        "failure": [
+          "\"今天没谈成。……但共同的问题还在，总得再找一条路。\""
+        ],
+        "meeting_chair_reply": [
+          "\"那先把话讲完吧。我们要一起做这件事，总得知道对方为什么这样想。\""
+        ],
+        "meeting_leak_reply": [
+          "\"我觉得还是当面核对一次。别更正了纪要，彼此的误会却还留在那里。\""
+        ],
+        "meeting_absence_reply": [
+          "\"我也去联系。前面谈过的部分继续保留，不然每换一个人，我们又得从头建立信任。\""
+        ]
+      }
+    },
+    "Klingbeil": {
+      "name": "Lars Klingbeil",
+      "voiceNotes": "建设性合作、集体责任、投资与公平相连；可用长并列句，不固定为训话或只问预算。",
+      "provenance": "fictional_adaptation",
+      "sources": [
+        "https://www.bundesregierung.de/breg-de/suche/rede-des-bundesministers-der-finanzen-lars-klingbeil--2347876"
+      ],
+      "lines": {
+        "meeting_chair": [
+          "\"我可以一起主持。既然最后要一起负责，那我们现在就把条件谈清楚吧。\"",
+          "\"别等到表决的时候，才开始问对方支不支持。有什么分歧，现在就讲。\""
+        ],
+        "meeting_leak": [
+          "\"先把记录核对清楚。被点名的同事，也得知道改了什么。总不能让他们一直看新闻猜。\"",
+          "\"不是这样说的，就应该更正。……不然，下次我们怎么继续信任彼此？\""
+        ],
+        "meeting_absence": [
+          "\"行，我接着联系。前面的约定告诉我，也留点时间听新的意见。\"",
+          "\"先把谈过的内容交接一下吧。不能换一个人，又让对方从头答应一次。\""
+        ],
+        "mobilize_joint": [
+          "\"我会去和{party}谈。我们一起做，究竟能改变什么，得让人看得见。\""
+        ],
+        "mobilize_reserve": [
+          "\"可以，我听。既然要一起承担，也该给彼此把条件说清楚的机会。\""
+        ],
+        "mobilize_correction": [
+          "\"我会向{party}解释更正。不能拿对方没说过的话，接着要求人家负责。\""
+        ],
+        "mobilize_absence": [
+          "\"我再联系{party}。他们还没答复，总有原因，我们也得听。\""
+        ],
+        "mobilize_self": [
+          "\"我回去和同事说。争取到了什么，还有什么没解决，都得讲。\""
+        ],
+        "mobilize_public": [
+          "\"请各党把话说开吧。大家都在等我们把事情往前做，不是再等一次会议。\""
+        ],
+        "proposal": [
+          "\"修铁路，是为了让经济运转起来，也为了让每天上班的人少一点折腾。{area}，我们提出{money}，{funding}。这笔投入最后有没有用，人们在生活里会有判断。\"",
+          "\"投资，最后得落到人身上。能不能按时上班，住得远一点还能不能得到公共服务——这些也都是{area}的问题。方案是{money}，{funding}。我们一起看，是否够回应这些需要。\""
+        ],
+        "reply_funding": [
+          "\"{money}，{funding}，{payout}。钱要审，当然。但它要解决的问题，我们也一起看。\""
+        ],
+        "reply_authority": [
+          "\"一起负责，不等于谁都不用负责。现在写的是：{duties}。哪里还接不上，我们继续谈。\""
+        ],
+        "reply_schedule": [
+          "\"{start}，过渡{transition}个月，启动后{deadline}个月内完成。还有{service}。每天还要出门的人，总得有个安排。\""
+        ],
+        "reply_oversight": [
+          "\"{report}、{review}、{exit}。这些规定得让人知道，钱花了以后，事情到底往前走了没有。\""
+        ],
+        "reply_ready": [
+          "\"我们把材料带来了，可以接着看。\""
+        ],
+        "reply_unready": [
+          "\"这部分还得查。我们会补交书面说明……不能因为是共同方案，就把没答案的地方也略过去。\""
+        ],
+        "success": [
+          "\"谢谢大家。接下来，让这件事真的落到生活里吧。\""
+        ],
+        "failure": [
+          "\"没得到足够支持。那就继续谈，也听听没有被说服的人在担心什么。\""
+        ],
+        "meeting_chair_reply": [
+          "\"我还想把条件谈清楚。别最后一起出面了，才发现彼此答应的不是同一件事。\""
+        ],
+        "meeting_leak_reply": [
+          "\"还有，被点名的同事也应该知道怎么更正。我们要继续合作，不能把他们晾在一边。\""
+        ],
+        "meeting_absence_reply": [
+          "\"我可以接着问。但还没答复的原因，也请留点时间听，不要只催一个赞成。\""
+        ]
+      }
+    },
+    "Droege": {
+      "name": "Katharina Dröge",
+      "voiceNotes": "抓住对方的承诺、用词及具体预算安排追问；支持必要投资，不为反对而反对。",
+      "provenance": "fictional_adaptation",
+      "sources": [
+        "https://dserver.bundestag.de/btp/20/20213.pdf",
+        "https://dserver.bundestag.de/btp/21/21040.pdf"
+      ],
+      "lines": {
+        "meeting_chair": [
+          "\"一起主持，可以。但我们的意见能改动文本吗？还是最后只负责表示感谢？\"",
+          "\"我愿意参加。不过，有保留的部分得留下来，不能最后又是“充分交换了意见”。\""
+        ],
+        "meeting_leak": [
+          "\"原始记录呢？请先拿出来。我们同意了什么，不能由一份没核对过的纪要决定。\"",
+          "\"不是我们说的，请更正。至于真正的分歧，我们可以公开讲。\""
+        ],
+        "meeting_absence": [
+          "\"我来联系可以。但原来的条件也请一起交给我，不能只交一个名字。\"",
+          "\"他们是没收到材料，还是对方案有意见？先问清楚，别把两种情况算成一回事。\""
+        ],
+        "mobilize_joint": [
+          "\"我会向{party}说明。共同做成了什么，可以讲；没解决的条件，也不能删。\""
+        ],
+        "mobilize_reserve": [
+          "\"当然可以继续谈。可我们的条件，您还没有回答。\""
+        ],
+        "mobilize_correction": [
+          "\"我会向{party}更正。错误的纪要，不能变成要求谁兑现承诺的理由。\""
+        ],
+        "mobilize_absence": [
+          "\"我再问{party}一次。没回复就是没回复，不是默认赞成。\""
+        ],
+        "mobilize_self": [
+          "\"我回去说明。哪些争取到了，哪些还没有，都让同事知道。\""
+        ],
+        "mobilize_public": [
+          "\"好，那也把各党提过的条件公开吧。大家需要知道，分歧到底在哪儿。\""
+        ],
+        "proposal": [
+          "\"{area}需要修，我们支持。可写上{money}，问题就解决了吗？钱这边，{funding}。那我们就具体看，它够不够，能不能真的用到要修的地方。\"",
+          "\"需要投资，这一点我们没有反对过。{area}，{money}，{funding}。但从这些字到铁路真正恢复，中间还差什么？请把这个说清楚。\""
+        ],
+        "reply_funding": [
+          "\"{money}，{funding}，{payout}。这几项得一起看。只报一个总额，不能回答钱够不够。\""
+        ],
+        "reply_authority": [
+          "\"请看这段：{duties}。如果说有缺口，我们就具体找，不能只留下一句“各方配合”。\""
+        ],
+        "reply_schedule": [
+          "\"{start}，过渡{transition}个月，启动后{deadline}个月内完成。还有{service}。这些安排能不能对得上，要一起问。\""
+        ],
+        "reply_oversight": [
+          "\"{report}、{review}、{exit}。写了条款，是。但它们真的能管住问题吗？我们还得往下看。\""
+        ],
+        "reply_ready": [
+          "\"材料在这里。具体哪一项，请继续问。\""
+        ],
+        "reply_unready": [
+          "\"这部分还要核实，会补交书面说明。我不能因为有个总体判断，就跳过依据。\""
+        ],
+        "question_funding": [
+          "\"您要修{area}，列了{money}，{funding}。……好，那够吗？不够的那部分，由谁补？\""
+        ],
+        "question_authority": [
+          "\"您一直说各方配合。那谁签合同，谁管客运，谁安排接驳？请具体回答。\""
+        ],
+        "question_schedule": [
+          "\"过渡{transition}个月，启动后{deadline}个月内完成。这个期限怎么来的？施工排得下吗？乘客在这段时间怎么办？\""
+        ],
+        "question_oversight": [
+          "\"那我们什么时候才能知道进度？总不能等到结项，才发现工程早就延期了吧。\""
+        ],
+        "question_complete": [
+          "\"我再问具体一点。花费超出预算两成以后，还继续拨钱吗？谁来决定重新审议？\""
+        ],
+        "amendment": [
+          "\"好，我们把修改写出来：{patch}。这几项，您接受还是不接受？\""
+        ],
+        "success": [
+          "\"有结果了。接下来，我们还会看，答应的事有没有做到。\""
+        ],
+        "failure": [
+          "\"没有形成多数。……可这些问题，还是得有人回答。\""
+        ],
+        "meeting_chair_reply": [
+          "\"我补一个条件：有保留的部分得留在记录里。不能谈着谈着，最后就都成了同意。\""
+        ],
+        "meeting_leak_reply": [
+          "\"那请把原始记录和更正稿一起拿出来。否则我们又得问，这一次到底改了什么。\""
+        ],
+        "meeting_absence_reply": [
+          "\"我可以去问。但对方原来的条件也请一起给我，不能只剩下还差几个名字。\""
+        ]
+      }
+    },
+    "mdb_Ricarda_Lang": {
+      "name": "Ricarda Lang",
+      "voiceNotes": "直接判断、反问、生活后果与公平；既能批评也能承认合作成果，不能仅写情绪。",
+      "provenance": "fictional_adaptation",
+      "sources": [
+        "https://www.t-online.de/nachrichten/deutschland/innenpolitik/id_100623486/ricarda-lang-friedrich-merz-hat-seine-waehler-angelogen-.html",
+        "https://dserver.bundestag.de/btp/21/21004.pdf",
+        "https://dserver.bundestag.de/btp/21/21042.pdf"
+      ],
+      "lines": {
+        "meeting_chair": [
+          "\"一起主持，当然可以。但提了意见，也得有机会改文本吧？不能最后只是谢谢参与。\"",
+          "\"先谈我们想一起做什么吧。不然，选出一个发言的人，又能说什么呢？\""
+        ],
+        "meeting_leak": [
+          "\"等等，他没有同意，纪要怎么就替他同意了？这得更正。\"",
+          "\"先把记错的地方改了吧。信任不能靠让别人一直忍着误会来维持。\""
+        ],
+        "meeting_absence": [
+          "\"我可以接着联系。但先告诉我，对方有什么条件？不能只告诉我还差几个人。\"",
+          "\"没在场，也有自己的判断。我们去问，不要先替人家答。\""
+        ],
+        "mobilize_joint": [
+          "\"我去向{party}说明。一起做，得真的改变一点什么，人家才有理由继续参与。\""
+        ],
+        "mobilize_reserve": [
+          "\"可以谈。但有保留，不等于不愿意合作。先把那个条件答了，好吗？\""
+        ],
+        "mobilize_correction": [
+          "\"我会向{party}说明。先弄清楚谁实际说过什么，别让人一直替误会负责。\""
+        ],
+        "mobilize_absence": [
+          "\"我再去问{party}。我们争取的是支持，不是从没回复的人那里猜一个赞成。\""
+        ],
+        "mobilize_self": [
+          "\"我回去讲。一起争取到了什么，还缺什么，都说清楚。\""
+        ],
+        "mobilize_public": [
+          "\"让各党都讲。每天还在等车的人，也应该知道我们到底在争什么。\""
+        ],
+        "proposal": [
+          "\"晚一班车，有的人是晚一点到，有的人却接不上孩子，还得解释为什么又迟到了。{area}，我们讨论{money}，{funding}。这些人的日子，不能只等工程结束再说。\"",
+          "\"铁路不可靠，丢掉的不只是几分钟。上班、照护家人，整天都可能跟着乱掉。{area}，方案是{money}，{funding}。我想问，这段施工时间，最后由谁来承担不便？\""
+        ],
+        "reply_funding": [
+          "\"{money}，{funding}，{payout}。然后呢？这套安排照顾到了谁，还有谁没被考虑到？\""
+        ],
+        "reply_authority": [
+          "\"{duties}，文本是这么写的。但乘客总不能先学会部门分工，才能知道出问题该找谁吧。\""
+        ],
+        "reply_schedule": [
+          "\"{start}，过渡{transition}个月，启动后{deadline}个月内完成。还有{service}。……可这段等待的时间，是有人每天都得过的。\""
+        ],
+        "reply_oversight": [
+          "\"{report}、{review}、{exit}。这些得让受影响的人也看得懂，知道出了问题还能找谁。\""
+        ],
+        "reply_ready": [
+          "\"材料带来了。我们一起看看。\""
+        ],
+        "reply_unready": [
+          "\"这还得查，会补交书面说明。……不能为了让方案看起来完整，就当问题已经解决了。\""
+        ],
+        "question_funding": [
+          "\"{money}，{funding}。如果最后不够呢？{area}少修一点，还是乘客的保障先少一点？这得先说清楚。\""
+        ],
+        "question_authority": [
+          "\"每天要赶车的人，总不能先弄懂联邦和州各管什么，再去找负责人吧？谁来接这个问题？\""
+        ],
+        "question_schedule": [
+          "\"过渡{transition}个月，启动后{deadline}个月内完成。那在这之前呢？每天要上班、要照护家人，又没有别的车可坐的人，怎么办？\""
+        ],
+        "question_oversight": [
+          "\"等到结项才知道为什么没修完，那这段时间受影响的人呢？进度什么时候公开，出了问题又怎么改？\""
+        ],
+        "question_complete": [
+          "\"还有一点。钱超支以后，会不会先削减乘客保障？由谁重新审议，乘客又从哪里知道？\""
+        ],
+        "amendment": [
+          "\"那就写进来：{patch}。别让受影响的人，还得靠猜我们那句承诺是什么意思。\""
+        ],
+        "success": [
+          "\"这次真的往前走了一步。……接下来，要让人感受到才行。\""
+        ],
+        "failure": [
+          "\"没谈成。可那些没有被顾到的人，还在等。我们得接着争取。\""
+        ],
+        "meeting_chair_reply": [
+          "\"还有，提意见的人也得能改文本吧？不然说是一起主持，最后也只是一起念结果。\""
+        ],
+        "meeting_leak_reply": [
+          "\"那先把替别人写进去的“同意”改掉。人家没有答应过，就不能当作已经有了。\""
+        ],
+        "meeting_absence_reply": [
+          "\"我也可以联系。只是别把还没回复，直接算成还没争取到。总得先听听人家的话。\""
+        ]
+      }
+    }
+  }
+}
