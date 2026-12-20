@@ -95,7 +95,7 @@ export function alliance_economy_preview(game,player,deployedIds,round=game.roun
  const economicAllianceCount=active.filter(b=>!alliance_passive_generic(b)).length;
  const upgrade=economicEvents.find(row=>(row.kind||row.type)==='upgrade'&&row.round===round&&row.player===player&&Number.isFinite(row.amount)&&row.amount>0);
  let refundable=upgrade?Math.floor(upgrade.amount):0;
- for(const def of alliance_definitions(game))if(alliance_modern(def))before[def.id]=alliance_stateLayers(game,player,def);
+ for(const def of alliance_definitions(game))if(alliance_modern(def))before[def.id]=snapshot?.find(route=>route.id===def.id)?.layers??alliance_stateLayers(game,player,def);
  for(const route of active.filter(alliance_modern)){
   const from=route.layers,to=alliance_capLayers(from+alliance_growthRate(route,route.tier),route);
   if(to>from)gains.push({id:route.id,name:route.name,from,to,add:to-from,reason:'round_end',tier:route.tier});
@@ -121,7 +121,12 @@ export function alliance_settle(game,player,deployedIds,actions,round=game.round
  const routes=(snapshot??alliance_snapshot(game,deployedIds,player)).filter(b=>b.active&&!alliance_modern(b)),gains=[...forecast.gains],milestones=[...forecast.milestones];
  store.settlements??={};
  if(!store.settlements[String(round)]){
-  for(const gain of forecast.gains)store.layers[gain.id]=gain.to;
+  for(const gain of forecast.gains){
+   const before=store.layers[gain.id]??gain.from;
+   const after=Math.min(alliance_definitions(game).find(r=>r.id===gain.id)?.layerCap??999,before+gain.add);
+   store.layers[gain.id]=after;
+   gain.from=before;gain.to=after;gain.add=after-before;
+  }
   for(const milestone of forecast.milestones)store.milestones[`${milestone.id}:${milestone.level}`]=true;
   store.paidIncome??={};
   for(const payout of forecast.payouts)if(payout.incomeMilestones>0)store.paidIncome[payout.id]=payout.paidIncomeThrough;

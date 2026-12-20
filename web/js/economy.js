@@ -16,11 +16,11 @@
  * DEFAULTS: tier prices [2,3,3,3,4,4], refresh 1; mode data can override these.
  *
  * Adaptations: our cash carries over with NO interest, unlike the default source
- * rule above. Our center is shared, its discount is shared, floor is 2 (not 0),
+ * rule above. Our center is shared, its discount is shared, floor is 4 (not 0),
  * and fixed recruit prices become minimum auction bids. No refresh is added:
  * refreshing would change the required three sequential public cards per round.
  */
-export const costs=Object.freeze([3,4,5,6,8]);
+export const costs=Object.freeze([6,9,12,16,22]);
 export const bonuses=Object.freeze([1,1,1,2,2]);
 const recruitmentPrices=Object.freeze([2,3,3,3,4,4]);
 const integer = (value,fallback=0) => Number.isFinite(value) ? Math.max(0,Math.floor(value)) : fallback;
@@ -37,7 +37,7 @@ export function upgrade_price(level,round,lastUpgradeRound=0){
   const now=Math.max(1,integer(round,1));
   const entered=integer(lastUpgradeRound);
   const elapsed=entered===0?now-1:Math.max(0,now-entered);
-  return Math.max(2,costs[tier-1]-elapsed);
+  return Math.max(4,costs[tier-1]-elapsed);
 }
 
 export function starting_price(card){

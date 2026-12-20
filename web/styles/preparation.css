@@ -201,6 +201,8 @@
  height:32px;
  color:var(--alliance-color,var(--accent));
 }
+.working-group-glyph {color:var(--ink)}
+.alliance-ring {flex:none;aspect-ratio:1}
 .alliance-ring-center {fill:currentColor;opacity:.12}
 .alliance-segment {fill:none;stroke:currentColor;stroke-width:2.4;opacity:.26}
 .alliance-segment.is-lit {opacity:1}
@@ -273,3 +275,10 @@
 .deployment-workspace .deployment-skill-rail {contain:none;height:auto;margin-bottom:12px}
 .deployment-workspace .deployment-skill-scroll {max-height:170px}
 @media(max-width:650px){.deployment-workspace .deployment-grid{grid-auto-columns:min(83vw,300px)}}
+
+.character-traits p{padding:8px 0;border-bottom:1px solid var(--line);font-size:12px;line-height:1.7}
+.character-traits strong{color:var(--accent)}
+.trait-targets{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+.trait-targets label{display:grid;gap:5px;min-width:0;max-width:100%;font-size:12px}
+.trait-targets select{max-width:100%;min-width:0}
+.trait-warning{color:var(--warning);font-size:11px}

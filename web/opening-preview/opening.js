@@ -1,5 +1,7 @@
 'use strict';
 
+const openingChamberSvg=`<svg viewBox="0 0 950 600" fill="none"><path d="M65 544a410 410 0 0 1 820 0M120 544a355 355 0 0 1 710 0M175 544a300 300 0 0 1 600 0M230 544a245 245 0 0 1 490 0M285 544a190 190 0 0 1 380 0M340 544a135 135 0 0 1 270 0M475 131v280M185 253l195 197M765 253L570 450M65 544h820"/></svg>`;
+
 const openingPartyPalette={
  CDU:{accent:'#1f9097',ci:'#90e5e2'},
  CSU:{accent:'#2079bc',ci:'#a1d8fd'},
@@ -31,7 +33,7 @@ function mount_opening(host,{language='zh',oppositionEnabled=false,resolveOppone
  const camps={government:['CDU','CSU','SPD'],opposition:['AfD','Grüne','Linke']};
  const steps=['role','party','match'];
  host.innerHTML=`<section class="opening" aria-labelledby="opening-title">
-  <div class="chamber" aria-hidden="true"><svg viewBox="0 0 950 600" fill="none"><path d="M65 544a410 410 0 0 1 820 0M120 544a355 355 0 0 1 710 0M175 544a300 300 0 0 1 600 0M230 544a245 245 0 0 1 490 0M285 544a190 190 0 0 1 380 0M340 544a135 135 0 0 1 270 0M475 131v280M185 253l195 197M765 253L570 450M65 544h820"/></svg></div>
+  <div class="chamber" aria-hidden="true">${openingChamberSvg}</div>
   <header class="opening-nav">
    <button type="button" data-opening-back><span aria-hidden="true">←</span> ${words.back}</button>
    <ol>${steps.map((key,i)=>`<li data-step="${key}"><b>0${i+1}</b> ${words.steps[i]}</li>`).join('')}</ol>
@@ -131,48 +133,20 @@ function mount_opening(host,{language='zh',oppositionEnabled=false,resolveOppone
 
  async function match(card, opponentId) {
   const thisMatch = ++revision;
-  const rejects = [...deck.children].filter(el=>el!==card)
-   .map(el=>({el,rect:el.getBoundingClientRect()}));
-  const from = card.getBoundingClientRect();
   setScene('match');
   status.textContent = words.search;
+  await play(deck,[{opacity:1},{opacity:0}],140);
+  if(thisMatch!==revision) return;
   lockCard(card,words.you,'player');
   deck.className = 'opening-deck matching';
-  const bounds = deck.getBoundingClientRect();
-  // Hold the outgoing cards at their original positions while the grid reflows.
-  for(const {el,rect} of rejects){
-   el.disabled = true;
-   el.setAttribute('aria-hidden','true');
-   Object.assign(el.style,{
-    position:'absolute',left:(rect.left-bounds.left)+'px',top:(rect.top-bounds.top)+'px',
-    width:rect.width+'px',height:rect.height+'px',minHeight:'0',
-   });
-  }
-  const to = card.getBoundingClientRect();
-  card.classList.add('moving');
-  const dx = from.left-to.left,dy = from.top-to.top;
-  const shiftTime = Math.min(610,360+Math.abs(dx)*.28);
-
   const enemy = identity(opponentId,camps[camp==='government'?'opposition':'government'].indexOf(opponentId));
   lockCard(enemy,words.enemy,'opponent');
   const versus = document.createElement('div');
   versus.className = 'opening-vs';
   versus.setAttribute('aria-hidden','true');
   versus.innerHTML = '<span>VS</span>';
-  deck.append(versus,enemy);
-  await Promise.all([
-   play(card,[
-    {transform:'translate3d('+dx+'px,'+dy+'px,0)'},
-    {transform:'translate3d(0,0,0)'},
-   ],shiftTime),
-   ...rejects.map(({el})=>play(el,[
-    {opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-20px) scale(.97)'},
-   ],220).then(()=>el.remove())),
-   play(versus,[{transform:'rotate(45deg) scale(.55)',opacity:0},{transform:'rotate(45deg) scale(1)',opacity:1}],250,shiftTime-120),
-   play(enemy,[{transform:'translateY(100px)',clipPath:'inset(100% -15px 0 -12px)',opacity:0},
-    {transform:'translateY(0)',clipPath:'inset(-12px -15px -18px -12px)',opacity:1}],380,shiftTime-185),
-  ]);
-  card.classList.remove('moving');
+  deck.replaceChildren(card,versus,enemy);
+  await play(deck,[{opacity:0},{opacity:1}],190);
   if(thisMatch!==revision) return;
   status.textContent = player+' '+words.versus+' '+opponentId+' · '+words.ready;
   if(onReady)readyTimer=setTimeout(()=>{if(thisMatch===revision)onReady();},reducedMotion.matches?0:460);

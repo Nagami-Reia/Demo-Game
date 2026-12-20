@@ -13,8 +13,13 @@ function equipment_effect(id,t,level=0){
 function equipment_tooltip(id,t,esc,upgraded=false){
  const item=EQUIPMENT_ITEMS[id];
  const details=t('item_detail_'+id),special=t('item_exclusive_'+id);
- const effects=item.rates?`<span>${esc(t('equipmentNormal'))} · ${esc(equipment_effect(id,t))}</span><span>${esc(t('equipmentUpgraded'))} · ${esc(equipment_effect(id,t,1))}</span><span>${esc(t('equipmentRateDetail'))}</span>${upgraded?'':`<span>${esc(t('equipmentUpgradeHint'))}</span>`}`:`<span>${esc(equipment_effect(id,t))}</span>`;
- return `<span class="equipment-tooltip" role="tooltip"><b>${esc(t('item_'+id))}${upgraded?' · '+esc(t('equipmentUpgraded')):''}</b>${effects}
+ const specialty=item.specialty;
+ const level=upgraded?1:0;
+ const conditional=specialty?`<span>${esc(t(specialty.domain))}${esc(t('equipmentSpecialty'))} · ${esc(t('equipmentAction_'+specialty.action))} +${Math.round(specialty.rates[level]*100)}%${upgraded?'':` / ${esc(t('equipmentUpgraded'))} +${Math.round(specialty.rates[1]*100)}%`}</span>`:'';
+ const personal=item.exclusiveRates?Object.entries(item.exclusiveRates).map(([action,rates])=>
+  `<strong class="equipment-exclusive">${esc(t('equipmentPerson_'+id))} · ${esc(t('equipmentAction_'+action))} +${Math.round(rates[level]*100)}%${upgraded?'':` / ${esc(t('equipmentUpgraded'))} +${Math.round(rates[1]*100)}%`}</strong>`).join(''):'';
+ const effects=item.rates?`<span class="equipment-effect-row"><span>${esc(t('equipmentNormal'))}</span><strong>${esc(equipment_effect(id,t))}</strong></span><span class="equipment-effect-row"><span>${esc(t('equipmentUpgraded'))}</span><strong>${esc(equipment_effect(id,t,1))}</strong></span>${upgraded?'':`<small>${esc(t('equipmentUpgradeHint'))}</small>`}`:`<span>${esc(equipment_effect(id,t))}</span>`;
+ return `<span class="equipment-tooltip" role="tooltip"><b>${esc(t('item_'+id))}${upgraded?' · '+esc(t('equipmentUpgraded')):''}</b>${effects}${conditional}${personal}
  ${details!=='item_detail_'+id?`<span>${esc(details)}</span>`:''}
  ${item.exclusive&&special!=='item_exclusive_'+id?`<strong class="equipment-exclusive">${esc(special)}</strong>`:''}</span>`;
 }
@@ -64,6 +69,42 @@ function equipment_preserve_scroll(render){
 
 export function equipment_bind({getGame,getIds,render,t,loc,esc}){
  let picked=null,dragging=null,shown=null,choice=null;
+ let tooltip=null,tooltipAnchor=null;
+ const hideTooltip=()=>{
+  if(tooltip?.matches(':popover-open'))tooltip.hidePopover();
+  if(tooltip)tooltip.hidden=true;
+  tooltipAnchor=null;
+ };
+ const openTooltip=anchor=>{
+  const source=anchor?.querySelector(':scope > .equipment-tooltip');
+  if(!source||dragging!==null){hideTooltip();return;}
+  if(tooltipAnchor===anchor)return;
+  hideTooltip();
+  tooltip??=Object.assign(document.createElement('div'),{className:'equipment-tooltip equipment-tooltip-floating'});
+  tooltip.setAttribute('popover','manual');
+  tooltip.setAttribute('role','tooltip');
+  if(!tooltip.isConnected)document.body.append(tooltip);
+  tooltip.innerHTML=source.innerHTML;
+  tooltip.hidden=false;
+  tooltip.style.left='0px';tooltip.style.top='0px';
+  tooltip.showPopover?.();
+  const rect=anchor.getBoundingClientRect(),box=tooltip.getBoundingClientRect(),gap=10;
+  let left=rect.left-box.width-gap;
+  if(left<gap)left=rect.right+gap;
+  left=Math.max(gap,Math.min(left,window.innerWidth-box.width-gap));
+  const top=Math.max(gap,Math.min(rect.top,window.innerHeight-box.height-gap));
+  tooltip.style.left=left+'px';tooltip.style.top=top+'px';
+  tooltipAnchor=anchor;
+ };
+ document.addEventListener('mouseover',event=>openTooltip(event.target.closest('.equipment-hover')));
+ document.addEventListener('mouseout',event=>{
+  if(tooltipAnchor&&!tooltipAnchor.contains(event.relatedTarget))hideTooltip();
+ });
+ document.addEventListener('focusin',event=>openTooltip(event.target.closest('.equipment-hover')));
+ document.addEventListener('focusout',hideTooltip);
+ document.addEventListener('scroll',hideTooltip,true);
+ globalThis.addEventListener?.('resize',hideTooltip);
+ document.addEventListener('dragstart',hideTooltip);
  const cardOf=el=>el.closest('.card-bookmarks')?null:el.closest('[data-equipment-card]');
  const status=msg=>{const el=document.querySelector('.equipment-status');if(el)el.textContent=t(msg);};
  const execute=(action,args)=>{
@@ -118,7 +159,7 @@ export function equipment_bind({getGame,getIds,render,t,loc,esc}){
   else if(card)show(card);
  },true);
  document.addEventListener('keydown',event=>{
-  if(event.key==='Escape'&&!document.querySelector('.equipment-choice')?.open){picked=null;show(null);}
+  if(event.key==='Escape'){hideTooltip();if(!document.querySelector('.equipment-choice')?.open){picked=null;show(null);}}
  });
  document.addEventListener('dragstart',event=>{
   const piece=event.target.closest('[data-equipment-item]');if(!piece)return;
@@ -139,5 +180,5 @@ export function equipment_bind({getGame,getIds,render,t,loc,esc}){
   dragging=null;show(null);
  });
  document.addEventListener('dragend',()=>{dragging=null;show(null);});
- return ()=>{picked=null;dragging=null;choice=null;show(null);};
+ return ()=>{hideTooltip();picked=null;dragging=null;choice=null;show(null);};
 }

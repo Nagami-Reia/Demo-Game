@@ -1,3 +1,4 @@
+import {trait_preview_view} from './character-traits-view.js';
 import {round_recruitment_notice} from './recruitment.js';
 import {deployment_preview} from './deployment-preview.js';
 import {hidden_preview_view} from './hidden-view.js';
@@ -24,7 +25,7 @@ export function preparation_steps(step,t){
 export function deployment_skill_view(game,ids,t,loc,esc){
  return `<section class="deployment-skill-rail" aria-labelledby="deployment-skill-title">
   <h4 id="deployment-skill-title">${t('relationshipSkills')}</h4>
-  <div id="deployment-skills" class="deployment-skill-scroll" tabindex="0">${hidden_preview_view(game,ids,0,t,loc,esc)}</div>
+  <div id="deployment-skills" class="deployment-skill-scroll" tabindex="0">${hidden_preview_view(game,ids,0,t,loc,esc)}${trait_preview_view(game,[...ids],t,loc,esc)}</div>
  </section>`;
 }
 export function strategy_brief(game,t,loc,esc){
@@ -67,7 +68,7 @@ export function refresh_deployment_selection(game,ids,doc,t,loc,esc){
  if(skills){
   const skillScroll=skills.scrollTop;
   const expanded=new Set([...skills.querySelectorAll('details[open][data-hidden]')].map(el=>el.dataset.hidden));
-  skills.innerHTML=hidden_preview_view(game,ids,0,t,loc,esc,expanded);
+  skills.innerHTML=hidden_preview_view(game,ids,0,t,loc,esc,expanded)+trait_preview_view(game,[...ids],t,loc,esc);
   skills.scrollTop=skillScroll;
  }
  if(effects)effects.scrollTop=scroll;

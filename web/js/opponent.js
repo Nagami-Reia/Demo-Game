@@ -1,3 +1,4 @@
+import {trait_lineup_value} from './character-traits.js';
 import {faction_lineup_value,faction_recruit_refund} from './factions.js';
 import {news_recruit_value,news_action_effect} from './news-effects.js';
 import {opposition_active} from './opposition-skills.js';
@@ -176,7 +177,7 @@ export function card_value(card,owned,party,round_no,policyContext={}) {
   // agenda or an agenda axis smuggled through context. Alignment promotes our
   // own desired policy, rather than treating opposition as automatic rejection.
   const fit=DOMAIN_KEYS.reduce((sum,d)=>sum+weights[d]*policyFit(card,party,d,null,policyContext),0)/total;
-  return Math.round(Math.max(0,gains/total*horizon+flexibility+fit+news_recruit_value(policyContext.newsGame,1,card))*10000)/10000;
+  return Math.round(Math.max(0,gains/total*horizon+flexibility+fit+news_recruit_value(policyContext.newsGame,1,card)+(policyContext.newsGame?.data.characterTraits?.definitions.some(d=>d.id===card.id)?.35:0))*10000)/10000;
 }
 export function auction_decision(card,owned,party,round_no,cash,opponent_owned=[],context={}) {
   // scoreGap = computer score minus human score. Positive pollDebuff is a
@@ -269,7 +270,10 @@ export function should_upgrade(level,cost,cash,bonus,round_no,total_rounds=8) {
   // Early investment is valuable while leaving an actual auction contest possible.
   const reserve=round_no<=3?4:Math.max(4,level);
   if(cash-cost<reserve)return false;
-  return bonus*remaining+Math.min(2.5,remaining*.4)>=cost*1.15;
+  // Higher tiers also unlock candidates; cash must still cover the auction reserve.
+  const recruitAccess=remaining<2?0:Math.min(remaining*2,level*2)+
+    (cash>=cost*2+reserve?Math.min(6,remaining*1.5):0);
+  return bonus*remaining+Math.min(2.5,remaining*.4)+recruitAccess>=cost*1.15;
 }
 export function choose_deployment(owned,agenda,limit=MAX_DEPLOYMENT,party='',role='opposition',policyContext={}) {
   const count=Math.min(MAX_DEPLOYMENT,Math.max(0,Math.trunc(limit)),unique(owned).length);
@@ -287,6 +291,7 @@ export function choose_deployment(owned,agenda,limit=MAX_DEPLOYMENT,party='',rol
     if(policyContext.allianceGame?.data.tacticalEffects?.enabled)score+=opposition_active(lineup,agenda).reduce((sum,s)=>sum+s.value,0);
     const factionPlayer=policyContext.allianceGame?.players[policyContext.alliancePlayer??1]||{party};
     score+=faction_lineup_value(factionPlayer,lineup,agenda,policyContext.allianceGame?.round??3);
+    if(policyContext.allianceGame)score+=trait_lineup_value(policyContext.allianceGame,policyContext.alliancePlayer??1,lineup.map(c=>c.id));
     if(policyContext.allianceGame)score+=hidden_lineup_value(policyContext.allianceGame,policyContext.alliancePlayer??1,lineup.map(c=>c.id));
     if(policyContext.allianceGame)score+=alliance_lineup_value(policyContext.allianceGame,policyContext.alliancePlayer??1,lineup.map(c=>c.id),agenda);
     if(policyContext.allianceGame)score+=lineup.reduce((n,c)=>n+news_action_effect(policyContext.allianceGame,policyContext.alliancePlayer??1,c,'amend',agenda,lineup).rate*2,0);

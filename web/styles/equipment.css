@@ -19,7 +19,13 @@
 .equipment-hover{position:relative;display:block;min-width:0}
 .equipment-hover>button{width:100%}
 .equipment-tooltip{display:none;position:absolute;z-index:12;inset-inline-end:calc(100% + 9px);top:0;width:min(260px,80vw);padding:11px 13px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);box-shadow:var(--shadow);font-size:12px;font-style:normal;text-align:start;pointer-events:none;line-height:1.5}
-.equipment-hover:is(:hover,:focus-within)>.equipment-tooltip{display:grid;gap:5px}
+.equipment-tooltip-floating{position:fixed;inset:auto;margin:0;display:grid;gap:9px;width:min(290px,calc(100vw - 20px));max-height:calc(100vh - 20px);overflow:auto;padding:14px 16px;border-radius:5px;border-top:3px solid var(--accent);z-index:1000;isolation:isolate;background:var(--paper);box-shadow:0 8px 30px #0003;font-size:12px}
+.equipment-tooltip-floating[hidden]{display:none}
+.equipment-tooltip-floating>b{display:block;padding-bottom:7px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.4}
+.equipment-effect-row{display:grid;grid-template-columns:3.5em minmax(0,1fr);align-items:baseline;gap:8px}
+.equipment-effect-row>span,.equipment-tooltip-floating>small{color:var(--muted);font-size:11px}
+.equipment-effect-row>strong{color:var(--accent);font-weight:650}
+.equipment-tooltip-floating::backdrop{background:transparent;pointer-events:none}
 .equipment-exclusive{color:var(--accent);font-weight:700;display:block;margin-top:4px}
 .equipment-offer>.equipment-exclusive{margin-top:5px}
 .equipment-slots .equipment-tooltip{inset-inline-end:auto;inset-inline-start:calc(100% + 7px)}

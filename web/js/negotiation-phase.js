@@ -1,3 +1,4 @@
+import {trait_validate} from './character-traits.js';
 import {tactical_prepare,tactical_commit,tactical_validate} from './tactical-state.js';
 import {faction_negotiation_fee} from './factions.js';
 import {news_modifier} from './news-effects.js';
@@ -16,15 +17,16 @@ export function prepare_negotiation(game,ids,player=0){
  for(const option of state.options)if(option.tacticalKind)option.cost=negotiation_fee(game,ids,player,option.baseCost);
  return state;
 }
-export function resolve_negotiation(game,choiceId,player=0,settings={}){
+export function resolve_negotiation(game,choiceId,player=0,settings={},traits={}){
  const state=player===0?game.negotiation:game.cpuNegotiation;
  if(!state||state.player!==player||state.round!==game.round)throw Error('negotiation_unavailable');
  if(state.resolved){if(state.selected!==choiceId)throw Error('negotiation_already_resolved');return state;}
  if(player===0&&game.phase!=='NEGOTIATION')throw Error('invalid_phase');
  const option=state.options.find(o=>o.id===choiceId);if(!option)throw Error('invalid_negotiation_choice');
  if(state.tactical)tactical_validate(state,settings);
+ const traitChoices=trait_validate(game,player,state.ids,traits);
  const paid=Number.isFinite(option.cost)?option.cost:negotiation_fee(game,state.ids,player,option.baseCost),owner=game.players[player];if(!Number.isFinite(owner.cash)||owner.cash<paid)throw Error('negotiation_unaffordable');
- owner.cash-=paid;state.resolved=true;state.selected=choiceId;state.costPaid=paid;state.effects={...option.effects};
+ state.traitChoices=traitChoices;owner.cash-=paid;state.resolved=true;state.selected=choiceId;state.costPaid=paid;state.effects={...option.effects};
  const org=negotiation_clamp(option.effects.organization||0,-1,2);owner.organization=Math.max(0,(owner.organization||0)+org);
  tactical_commit(game,player,state,settings);
  game.log?.('negotiation',{player,choiceId,sceneId:state.sceneId,amount:paid,organization:org});return state;

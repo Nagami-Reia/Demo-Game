@@ -103,7 +103,15 @@ export function equipment_refund(game,i,uid){
  game.log('equipment_refund',{player:i,item:piece.id,amount:price});
 }
 export function equipment_rate(player,id,action){
- return (player.equipment?.slots[id]||[]).reduce((sum,piece)=>sum+(EQUIPMENT_ITEMS[piece?.id]?.rates?.[action]?.[piece.upgraded?1:0]||0),0);
+ const card=player.owned?.find(c=>c.id===id);
+ return (player.equipment?.slots[id]||[]).reduce((sum,piece)=>{
+  const item=EQUIPMENT_ITEMS[piece?.id],level=piece?.upgraded?1:0;
+  if(!item)return sum;
+  const specialty=item.specialty;
+  const domainBonus=specialty?.action===action&&card?.domains?.includes(specialty.domain)?specialty.rates[level]:0;
+  const personalBonus=item.exclusive===id?(item.exclusiveRates?.[action]?.[level]||0):0;
+  return sum+(item.rates?.[action]?.[level]||0)+domainBonus+personalBonus;
+ },0);
 }
 export function equipment_power(player,id,action,alliances,version=2){
  return (player.equipment?.slots[id]||[]).reduce((sum,piece)=>{
@@ -124,7 +132,7 @@ export function equipment_ai(game,ids){
   const probe={...game,players:[game.players[0],owner]};
   return {id:c.id,...equipment_target(probe,i,0,c.id,ids)};
  }).filter(x=>x.valid);
- const option=options.find(x=>x.id===item.exclusive)||options.find(x=>x.availableSlots?.some(n=>x.slots[n]))||options[0];
+ const option=options.find(x=>x.id===item.exclusive)||options.find(x=>p.owned.find(c=>c.id===x.id)?.domains?.includes(item.specialty?.domain))||options.find(x=>x.availableSlots?.some(n=>x.slots[n]))||options[0];
  if(!option)return;
  const piece=equipment_buy(game,i);
  equipment_assign(game,i,{uid:piece.uid,id:option.id,ids,slot:option.availableSlots?.[0],route:option.routes?.toSorted((a,b)=>b.amount-a.amount)[0]?.id});

@@ -1,3 +1,4 @@
+import {trait_prepare,trait_after_action,trait_settle,trait_action_rate} from './character-traits.js';
 import {active_crisis,crisis_first_deadline,settle_crisis} from './crisis.js';
 import {equipment_ai,equipment_power,equipment_rate} from './equipment-shop.js';
 import {tactical_begin,tactical_before,tactical_after_roll,tactical_after_action,tactical_resolve} from './tactical-actions.js';
@@ -57,6 +58,7 @@ export function simulate_round(game,ids){
  const links=teams.map((team,i)=>personal_links(team,game.agenda,combined_relations(game.data,team,allianceBefore[i])));
  const tactical=deployedIds.map((ids,i)=>tactical_begin(game,i,ids));
  const hiddenRuntime=deployedIds.map((ids,i)=>hidden_begin(game,i,ids,allianceBefore[i]));
+ teams.forEach((team,i)=>trait_prepare(game,i,team.map(c=>c.id),(i?game.cpuNegotiation:game.negotiation)?.traitChoices||{}));
  const agenda=game.agenda,domain=agenda.domain,weights=agenda_weights(agenda),power=[0,0],trace=[],attempts=[],event=game.socialEvent||game.pick(game.data.events),world=game.sandbox.world;
  // Public incident pressure is applied once when the world event starts.
  trace.push({kind:'event',event,world:{...world}});
@@ -88,9 +90,9 @@ export function simulate_round(game,ids){
   const profile=leader_profile(c,game.data.leadership||[]);
   const groupRole=links[i].active.some(r=>r.typed&&r.memberIds.includes(c.id)&&['working_group','regional'].includes(r.category));
   const organizationRole=(c.offices||[]).some(o=>['party','fraktion'].includes(o.scope)&&(!o.status||o.status==='verified_current'));
-  const action=stage===0&&(organizationRole||groupRole)?'coordinate':stage===1&&match>0?'amend':i===1?'scrutinize':match>0?'amend':c.leadership>=4?'coordinate':'scrutinize';
+  const action=slot.traitReplacement??(stage===0&&(organizationRole||groupRole)?'coordinate':stage===1&&match>0?'amend':i===1?'scrutinize':match>0?'amend':c.leadership>=4?'coordinate':'scrutinize');
   const alignment=policy_relation(game.players[i].party,c.party,game.agenda,game.data.platforms,game.data.policyRelations);const relationship=relation_effect(game.players[i].party,c,teams[i],domain,action,game.cooperation[c.id]||0);
-  let resolvedAction=stage===0&&(relationship.needsNegotiation||(c.party!==game.players[i].party&&!['sameParty','unionPartner'].includes(relationship.kind)))?'negotiate':action;
+  let resolvedAction=!slot.traitReplacement&&stage===0&&(relationship.needsNegotiation||(c.party!==game.players[i].party&&!['sameParty','unionPartner'].includes(relationship.kind)))?'negotiate':action;
   const tactic=tactical_before(game,frame.tactical[i],{...slot,action:resolvedAction,party:c.party},future);resolvedAction=tactic.action;
   if(tactic.focus)match=domain_weight(c.domains,{domain:tactic.focus});match=Math.max(match,tactic.minimumMatch||0);const expertise=.4+1.6*match+match*(c.specialistBonus||0);
   relationship.bonus=weighted_effect(agenda,d=>relation_effect(game.players[i].party,c,teams[i],d,resolvedAction,game.cooperation[c.id]||0).bonus);
@@ -111,7 +113,7 @@ export function simulate_round(game,ids){
   allianceEffect.power+=allianceTactics;
   if(allianceEffect.power>3){const scale=3/allianceEffect.power;allianceEffect.effects.forEach(e=>e.power*=scale);allianceEffect.power=3;}
   const actionId=`${game.round}:${i}:${stage}:${c.id}${slot.oppositionFree?':opposition-free':''}`;
-  const hiddenContext={id:actionId,cardId:c.id,action:resolvedAction,stage,domains:c.domains,agenda,crossParty:c.party!==game.players[i].party,cash:game.players[i].cash,organization:game.players[i].organization||0,baseSkill:skill,expertiseMatch:match,baseCashCost:resolvedAction==='negotiate'?agenda.negotiationCost||0:stage===2&&!newsExecutionPaid[i]?Math.max(0,(agenda.executionCost||0)+Math.round(news_modifier(game,i,'executionCost',{agenda,team:teams[i]}).value)):0,isExecution:stage===2};
+  const hiddenContext={id:actionId,cardId:c.id,action:resolvedAction,stage,domains:c.domains,agenda,crossParty:c.party!==game.players[i].party,cash:game.players[i].cash,organization:game.players[i].organization||0,baseSkill:skill,expertiseMatch:match,baseCashCost:slot.traitReplacement?0:resolvedAction==='negotiate'?agenda.negotiationCost||0:stage===2&&!newsExecutionPaid[i]?Math.max(0,(agenda.executionCost||0)+Math.round(news_modifier(game,i,'executionCost',{agenda,team:teams[i]}).value)):0,isExecution:stage===2};
   const hiddenBefore=hidden_before_action(hiddenRuntime[i],hiddenContext);
   if(stage===2)newsExecutionPaid[i]=true;
   const newsEnvironment=news_action_effect(game,i,c,resolvedAction,agenda,teams[i]);
@@ -123,6 +125,8 @@ export function simulate_round(game,ids){
   const negotiationChoice=negotiation_action_bonus(game,resolvedAction,stage,i);
   const equipment=frame.equipmentVersion&&!tactic.skip?equipment_power(game.players[i],c.id,resolvedAction,allianceBefore[i],frame.equipmentVersion):0;
   const explanation={...(equipment?{equipment}:{}),tactical:tactic.power,hidden,organizationReserve,legislativeReserve,negotiationChoice,alliance:allianceEffect.power,government:institution.government,committee:institution.committee,cohesion,specialEffect,priority,alignment:alignment.bonus,personal,background,minister:office.minister,partyCaucus:office.partyCaucus,cabinet:office.cabinet,relationship:relationship.bonus,pollPenalty:pollPenalty?-pollPenalty:0,resources:c.resources*.13,leadership:c.leadership*.16,expertise,synergy,environment,skill,faction,condition};
+  const traitRate=tactic.skip?0:trait_action_rate(game,i,c.id,resolvedAction);
+  if(traitRate)explanation.characterTrait=Object.values(explanation).reduce((sum,v)=>sum+v,0)*traitRate;
   const preNews=Object.values(explanation).reduce((sum,v)=>sum+v,0);explanation.newsEnvironment=preNews*newsEnvironment.rate;explanation.newsFunding=basePaid<(hiddenBefore.cashCost||0)?-.4:0;
   const baseValue=Object.values(explanation).reduce((sum,v)=>sum+v,0);
   const rate=frame.equipmentVersion>=2&&!tactic.skip?equipment_rate(game.players[i],c.id,resolvedAction):0;
@@ -130,7 +134,7 @@ export function simulate_round(game,ids){
   if(contribution)explanation.equipmentContribution=contribution;
   const value=baseValue+contribution,successChance=Math.max(.15,Math.min(.94,.4+baseValue*.045-newsEnvironment.risk));
   const roll=tactic.skip?1:game.random(),success=!tactic.skip&&(!!hiddenBefore.forceSuccess||roll<successChance);
-  pack={id:actionId,c,i,stage,controversy:factionEffect.controversy,profile,relationship,resolvedAction,hiddenContext,basePaid,hiddenBefore,newsEnvironment,allianceEffect,explanation,value,successChance,success,contributionScale:tactic.skip?0:success?1:.35,skipped:tactic.skip,reuse:tactic.reuse,supports:tactic.supports,focus:tactic.focus,replacementReason:tactic.reason||null,oppositionRetry:tactic.oppositionRetry,oppositionBonuses:tactic.oppositionBonuses,action:resolvedAction,cardId:c.id,party:c.party,crossParty:c.party!==game.players[i].party};
+  pack={id:actionId,c,i,stage,controversy:factionEffect.controversy,profile,relationship,resolvedAction,hiddenContext,basePaid,hiddenBefore,newsEnvironment,allianceEffect,explanation,value,successChance,success,contributionScale:tactic.skip?0:success?1:.35,skipped:tactic.skip,reuse:tactic.reuse||!!slot.traitReuse,supports:tactic.supports,focus:tactic.focus,replacementReason:tactic.reason||null,oppositionRetry:tactic.oppositionRetry,oppositionBonuses:tactic.oppositionBonuses,action:resolvedAction,cardId:c.id,party:c.party,crossParty:c.party!==game.players[i].party};
 
   }
 
@@ -153,7 +157,8 @@ export function simulate_round(game,ids){
   });
   const row={kind:'action',id:pack.id,cardId:c.id,party:c.party,player:i,stage,name:c.name,action:resolvedAction,relationship:relationship.kind,success,successChance,expertiseMatch:hiddenContext.expertiseMatch??domain_weight(c.domains,agenda),value:+value.toFixed(2),rawValue:value,powerContribution,contributionScale:scale,explanation,hiddenScore:hiddenAfter.scoreAdd||0,hiddenEvents:hiddenAfter.events||[],cashPaid:basePaid+successPaid+(pack.extraPaid||0),forcedSuccess:!!hiddenBefore.forceSuccess,newsEffects:newsEnvironment.contributions,allianceEffects:allianceEffect.effects,feedback,skipped:pack.skipped,partialAgreement:!!pack.partialAgreement,supports:pack.supports||null,preparationReused:!!pack.reuse,tacticalFocus:pack.focus||null,replacementReason:pack.replacementReason,...(pack.oppositionRetry?{oppositionRetry:pack.oppositionRetry}:{}),...(pack.oppositionBonuses?{oppositionBonuses:pack.oppositionBonuses}:{}),...(slot.oppositionFree?{oppositionFree:true}:{})};
   if(pack.controversy)row.controversy=pack.controversy;
-  trace.push(row);if(success&&pack.replacementReason==='office_takeover'){const original=trace.find(r=>r.id===pack.supports);const attempt=attempts.find(a=>a.player===i&&a.card.id===original?.cardId);if(attempt){attempt.success=true;attempt.recoveredBy=c.id;}}tactical_after_action(game,rt,row,future);if(rt.opposition?.free){frame.slots.splice(frame.cursor+1,0,rt.opposition.free);rt.opposition.free=null;}frame.cursor++;frame.pendingPack=null;frame.allianceTriggers=[...allianceTriggers];
+  if(slot.traitReplacement){row.replacementReason='character_trait';row.supports=slot.traitSupport;}
+  trace.push(row);trait_after_action(game,i,row,frame);if(success&&pack.replacementReason==='office_takeover'){const original=trace.find(r=>r.id===pack.supports);const attempt=attempts.find(a=>a.player===i&&a.card.id===original?.cardId);if(attempt){attempt.success=true;attempt.recoveredBy=c.id;}}tactical_after_action(game,rt,row,future);if(rt.opposition?.free){frame.slots.splice(frame.cursor+1,0,rt.opposition.free);rt.opposition.free=null;}frame.cursor++;frame.pendingPack=null;frame.allianceTriggers=[...allianceTriggers];
   if(rt.decision){if(i===1)tactical_resolve(game,rt,rt.decision.choices[0].id,null);else{game.tacticalDecision={...rt.decision,player:i};game.phase='TACTIC_DECISION';return;}}
  }
 
@@ -176,6 +181,7 @@ export function simulate_round(game,ids){
   const settlement=alliance_settle(game,i,team,trace,game.round,game.logs,allianceBefore[i]);tactical_defer_grant(game,frame.tactical[i],settlement);game.players[i].cash+=settlement.cash||0;game.players[i].income+=settlement.income||0;
   return {before:allianceBefore[i],...settlement};
  });
+ const characterTraits=allianceSettlements.map((settlement,i)=>trait_settle(game,i,settlement));
  const newsResults=news_settle(game,teams,allianceSettlements,trace,scoreBreakdown,policy.passed);
  for(let i=0;i<2;i++){game.players[i].cash=Math.max(0,game.players[i].cash+newsResults[i].cash);if(newsResults[i].score){scoreBreakdown[i].news=newsResults[i].score;scoreBreakdown[i].total=Math.round((scoreBreakdown[i].total+newsResults[i].score)*10)/10;scores[i]=scoreBreakdown[i].total;}}
  const hiddenRelations=deployedIds.map((team,i)=>{
@@ -198,6 +204,6 @@ export function simulate_round(game,ids){
  game.players.forEach((p,i)=>p.score=Math.round((p.score+scores[i])*10)/10);const firewall=teams.map((team,i)=>firewall_penalty(game.players[i].party,team));settle_public_opinion(game,scores,firewall,factionResults);for(let i=0;i<2;i++)if(firewall[i])game.log('firewall',{player:i,amount:firewall[i]});
  game.result={...(crisisResult?{crisis:crisisResult}:{}),scoreModel,scoringVersion:game.data.hiddenRelations?.length?'hidden-relations-v2':'linked-effects-v1',scoreBreakdown,...(questionResponse?{questionResponse}:{}),effectLedger,pollShares:structuredClone(game.polls.shares),domainWeights:weights,firewall,trace,power:power.map(x=>+x.toFixed(2)),scores,passed:policy.passed,procedure:game.agenda.procedure,teams,polls:structuredClone(game.polls.changes),discipline,organizations,policy,links:links.map(l=>l.active)};
  if(frame.pssVersion)game.result.pss={version:frame.pssVersion,exposures:frame.pssEvents};
- game.result.factionEffects=factionResults;game.result.burstLeads=frame.burstLeads;game.result.tactics=tacticalResults;game.result.news=structuredClone(game.news?.edition||null);game.result.newsEffects=newsResults;game.result.alliances=allianceSettlements;game.result.hiddenRelations=hiddenRelations;game.result.negotiation=structuredClone(game.negotiation||null);game.result.cpuNegotiation=structuredClone(game.cpuNegotiation||null);
+ game.result.characterTraits=structuredClone(characterTraits);game.result.factionEffects=factionResults;game.result.burstLeads=frame.burstLeads;game.result.tactics=tacticalResults;game.result.news=structuredClone(game.news?.edition||null);game.result.newsEffects=newsResults;game.result.alliances=allianceSettlements;game.result.hiddenRelations=hiddenRelations;game.result.negotiation=structuredClone(game.negotiation||null);game.result.cpuNegotiation=structuredClone(game.cpuNegotiation||null);
  game.history.push({round:game.round,agenda:game.agenda,result:structuredClone(game.result)});game.phase='RESULT';frame.finished=true;game.tacticalDecision=null;
 }

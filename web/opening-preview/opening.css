@@ -1,15 +1,15 @@
 .opening{min-height:100svh;background:#fafafa;position:relative;isolation:isolate;overflow:hidden}
-.opening::after{
+.opening::after,.game-chamber::after{
  content:'';position:absolute;z-index:-1;inset:0 0 auto auto;width:240px;height:176px;
- background:radial-gradient(circle,#45505a 1px,transparent 1.3px) 0 0/8px 8px;
+ background:radial-gradient(circle,var(--chamber-dots,#45505a) 1px,transparent 1.3px) 0 0/8px 8px;
  opacity:.16;clip-path:polygon(42% 0,100% 0,100% 100%,64% 100%,64% 70%,30% 70%,30% 40%,0 40%,0 18%,42% 18%);
  pointer-events:none;
 }
-.chamber{position:absolute;inset:0;z-index:-2;display:grid;justify-items:center;align-items:end;pointer-events:none;overflow:hidden;background:linear-gradient(120deg,#fff 0 60%,#e9edef 60% 100%)}
+.chamber{position:absolute;inset:0;z-index:-2;display:grid;justify-items:center;align-items:end;pointer-events:none;overflow:hidden;background:linear-gradient(120deg,var(--chamber-paper,#fff) 0 60%,var(--chamber-side,#e9edef) 60% 100%)}
 .chamber svg{width:min(1350px,120vw);max-width:none;stroke:#849098;stroke-width:2;opacity:.17;transform:translate(13%,23%)}
  .opening-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;
  padding:12px max(22px,calc((100vw - 1180px)/2));
- background:#272e34;color:#f7f8f8;border-bottom:3px solid #48535b;
+ background:var(--chamber-bar,#202c3b);color:#f7f8f8;border-bottom:3px solid var(--chamber-bar-edge,#42546a);
 }
 .opening-nav button,.opening-footer button{border:1px solid #909aa0;background:transparent;padding:6px 10px;min-height:34px;white-space:nowrap}
 .opening-nav button:hover{background:#fff2}
@@ -68,7 +68,6 @@
 .opening-nameplate .party-detail{display:block;margin-top:7px;color:#c3cbd0;font-size:11px;line-height:1.45}
 .opening-identity:is(:hover,:focus-visible):not(.locked) .opening-nameplate::before{background:#35434d}
 .opening-deck.matching .opening-identity.player{grid-column:1;grid-row:1}
-.opening-deck.matching .opening-identity.player.moving{z-index:6}
 .opening-deck.matching .opening-identity.opponent{grid-column:3;grid-row:1}
 .opening-deck.matching .opening-identity{cursor:default}
 .opening-vs{display:grid;place-self:center;grid-area:1/2;place-items:center;z-index:4;color:#f4f6f7;background:#303941;width:clamp(36px,7vw,74px);aspect-ratio:1;transform:rotate(45deg);box-shadow:0 5px 9px #0003}
@@ -94,7 +93,7 @@
 
 .opening .role-card:disabled{opacity:.55;cursor:default}
 .opening .identity-placeholder{pointer-events:none}
-body.opening-flow > :is(header,#status,footer){display:none}
+body.opening-flow > :is(header,#status,footer,.game-chamber){display:none}
 body.opening-flow > #main{margin:0;padding:0;max-width:none}
 
 .opening{--ink:#20272c;--muted:#58646b;color:var(--ink)}
@@ -163,10 +162,27 @@ body.opening-flow > #main{margin:0;padding:0;max-width:none}
 }
 
 [data-theme="dark"] .opening {--ink:#e8eef6;--muted:#aebcca;background:#121a25}
-[data-theme="dark"] .opening .chamber {background:linear-gradient(120deg,#151e29 0 60%,#1d2938 60% 100%)}
-[data-theme="dark"] .opening::after {background:radial-gradient(circle,#adc1d3 1px,transparent 1.3px) 0 0/8px 8px}
+[data-theme="dark"] :is(.opening,.game-shell) {
+ --chamber-paper:#151e29;--chamber-side:#1d2938;--chamber-dots:#adc1d3;
+ --chamber-bar:#202c3b;--chamber-bar-edge:#42546a;
+}
 [data-theme="dark"] .opening-scene-heading::before {background:#253244}
 [data-theme="dark"] .opening-identity::before {background:#4f5d6c;border-color:#758493}
 [data-theme="dark"] .opening-nameplate::before {background:#384758}
 [data-theme="dark"] .opening-footer button {background:#253244}
 [data-theme="dark"] .opening-ban-dialog {--opening-brief-bar:#c8d3df;--opening-brief-ink:#202a36}
+
+/* The main game keeps the same backdrop behind its own content panels. */
+.game-shell{isolation:isolate;--chamber-paper:#f5f7fa;--chamber-side:#e7edf4}
+.game-chamber{position:fixed;z-index:-1}
+.game-chamber::after{z-index:0;top:74px}
+.game-shell>.game-header{
+ position:relative;background:var(--chamber-bar,#202c3b);color:#f7f8f8;
+ border-bottom:3px solid var(--chamber-bar-edge,#42546a);
+}
+.game-header nav :is(button,select){
+ background:#2c3b4f;color:#f7f8f8;border-color:#5b6c82;
+}
+.game-header nav :is(button,select):is(:hover,:focus-visible){border-color:#b8d4f7}
+.game-header nav :focus-visible{outline-color:#b8d4f7}
+@media(max-width:480px){.game-chamber::after{top:105px}}

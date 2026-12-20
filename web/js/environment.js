@@ -34,8 +34,10 @@ export function begin_environment(game){
  game.log('social_event',{title:event.title});
 }
 export function settle_public_opinion(game,scores,firewall=[],factions=null){
+ const before={...game.polls.shares},processed=game.polls.processed.length;
+ const resultSettled=game.polls.processed.includes(`result:${game.round}`);
  const changes={};
- for(let i=0;i<2;i++){
+ for(let i=0;!resultSettled&&i<2;i++){
   const p=game.players[i],change=(scores[i]-5)*.22;
   const passive=factions?.[i],adjusted=passive?faction_poll_change(p,game.round,change):change;
   const cushion=+(adjusted-change).toFixed(2);
@@ -43,5 +45,8 @@ export function settle_public_opinion(game,scores,firewall=[],factions=null){
   changes[p.party]=adjusted+(passive?.poll||0);
  }
  update_polls(game.polls,changes,`result:${game.round}`);
- const penalties={};game.players.forEach((p,i)=>{if(firewall[i])penalties[p.party]=-firewall[i];});if(Object.keys(penalties).length)update_polls(game.polls,penalties,`firewall:${game.round}`);refresh_poll_pressure(game);
+ const penalties={};game.players.forEach((p,i)=>{if(firewall[i])penalties[p.party]=-firewall[i];});if(Object.keys(penalties).length)update_polls(game.polls,penalties,`firewall:${game.round}`);
+ // The UI and exported round record must show the combined change, not only the last penalty.
+ if(game.polls.processed.length>processed)game.polls.changes=Object.entries(game.polls.shares).map(([party,after])=>({party,before:before[party],after,delta:+(after-before[party]).toFixed(2)}));
+ refresh_poll_pressure(game);
 }

@@ -1,3 +1,4 @@
+import {trait_acquired} from './character-traits.js';
 import {round_recruitment_excluded,recruitment_is_banned} from './recruitment.js';
 import {can_recruit} from './party-relations.js';
 import {bonus_tier} from './auction-schedule.js';
@@ -29,8 +30,8 @@ export function finalize_bonus(game,keepId){
   const winner=awards[0].winner,kept=awards.find(a=>a.card.id===keepId);
   if(!kept)throw Error('invalid_bonus_choice');
   for(const a of awards)if(a!==kept){game.players[winner].cash+=a.price;game.log('bonus_refund',{player:winner,name:a.card.name,amount:a.price});}
-  game.players[winner].owned.push(kept.card);game.sandbox?.track([kept.card]);game.log('bonus_kept',{player:winner,name:kept.card.name});
- }else for(const a of awards){game.players[a.winner].owned.push(a.card);game.sandbox?.track([a.card]);}
+  game.players[winner].owned.push(kept.card);game.sandbox?.track([kept.card]);trait_acquired(game,winner,kept.card);game.log('bonus_kept',{player:winner,name:kept.card.name});
+ }else for(const a of awards){game.players[a.winner].owned.push(a.card);game.sandbox?.track([a.card]);trait_acquired(game,a.winner,a.card);}
  game.rare.settled=true;game.revealAgenda();
 }
 export function cpu_bonus_choice(game){

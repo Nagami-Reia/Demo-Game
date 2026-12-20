@@ -1,3 +1,5 @@
+import {WORKING_GROUP_GLYPHS,WORKING_GROUP_ICON_IDS} from './working-group-icons.js';
+
 const allianceGlyphs={
  legal:'<path d="M10 3v14m-5 0h10M3 6h14M5 6l-2 5h4zM15 6l-2 5h4z"/>',
  security:'<path d="M10 3l6 3v4c0 3-2 5-6 7-4-2-6-4-6-7V6z"/>',
@@ -18,8 +20,11 @@ function alliance_glyph(route){
 }
 
 export function alliance_ring(route,target){
+ if(route.category==='state')return '<svg class="alliance-ring alliance-ring-empty" viewBox="0 0 32 32" aria-hidden="true" focusable="false"></svg>';
+ const artwork=route.category==='working_group'?WORKING_GROUP_GLYPHS[WORKING_GROUP_ICON_IDS[route.id]]:null;
+ const glyph=artwork?'<svg class="working-group-glyph" x="5" y="5" width="22" height="22" viewBox="0 0 32 32" preserveAspectRatio="xMidYMid meet">'+artwork+'</svg>':'<g class="alliance-ring-glyph" transform="translate(7 7) scale(.9)">'+alliance_glyph(route)+'</g>';
  const segment=100/target;
  const arcs=Array.from({length:target},(_,i)=>
   `<circle class="alliance-segment${i<route.count?' is-lit':''}" cx="16" cy="16" r="14" pathLength="100" stroke-dasharray="${segment-3.5} ${100-segment+3.5}" transform="rotate(${-90+(i+.5)*360/target-(segment-3.5)*1.8} 16 16)"/>`).join('');
- return `<svg class="alliance-ring" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle class="alliance-ring-center" cx="16" cy="16" r="10"/>${arcs}<g class="alliance-ring-glyph" transform="translate(7 7) scale(.9)">${alliance_glyph(route)}</g></svg>`;
+ return `<svg class="alliance-ring" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle class="alliance-ring-center" cx="16" cy="16" r="10"/>${arcs}${glyph}</svg>`;
 }
