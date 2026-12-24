@@ -1,3 +1,4 @@
+import {cash_note} from './economy.js';
 import {match_round_limit} from './crisis.js';
 import {tactical_enabled,tactical_store,tactical_team,tactical_abilities,tactical_grown,tactical_pending} from './tactical-state.js';
 import {hidden_preview} from './hidden-relations.js';
@@ -31,7 +32,7 @@ export function tactical_before(game,rt,slot,future){
   const protection=rt.plan.emergency,kind=protection==='cash'?'income':protection==='coordination'?'coordinationEfficiency':'policyEfficiency';
   const entry=game.news?.edition?.entries.find(e=>e.event.category==='unexpected'&&e.event.effects?.some(x=>x.kind===kind&&x.value<0));
   if(entry){out.skip=true;rt.once.emergency=true;game.tacticalRound??={};game.tacticalRound[rt.player]??={};game.tacticalRound[rt.player].protectedEffect={round:game.round,eventId:entry.event.id,kind};
-   if(kind==='income'){const start=game.news.edition.start?.[rt.player],source=(start?.events||[]).find(e=>e.eventId===entry.event.id&&e.kind==='income'&&e.value<0);const amount=source?Math.min(Math.ceil(-source.value),Math.max(0,-(start.cash||0))):0;game.players[rt.player].cash+=amount;tactical_event(rt,'emergency_cash',{amount,source:entry.event.id});}
+   if(kind==='income'){const start=game.news.edition.start?.[rt.player],source=(start?.events||[]).find(e=>e.eventId===entry.event.id&&e.kind==='income'&&e.value<0);const amount=source?Math.min(Math.ceil(-source.value),Math.max(0,-(start.cash||0))):0;game.players[rt.player].cash+=amount;cash_note(game.players[rt.player],'应急补偿');tactical_event(rt,'emergency_cash',{amount,source:entry.event.id});}
    tactical_event(rt,'emergency_action_sacrificed',{actor:slot.cardId,source:entry.event.id,protection});
   }
  }

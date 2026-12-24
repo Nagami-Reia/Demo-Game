@@ -1,3 +1,9 @@
+import {cash_note,cash_award} from './economy.js';
+import {match_round_limit} from './crisis.js';
+import {hidden_preview} from './hidden-relations.js';
+import {alliance_economy_preview} from './alliances.js';
+import {region_open,region_now,region_after,region_action,region_layers} from './regional.js';
+import {network_support} from './network.js';
 import {trait_prepare,trait_after_action,trait_settle,trait_action_rate} from './character-traits.js';
 import {active_crisis,crisis_first_deadline,settle_crisis} from './crisis.js';
 import {equipment_ai,equipment_power,equipment_rate} from './equipment-shop.js';
@@ -7,7 +13,7 @@ import {tactical_defer_grant,tactical_settle} from './tactical-settlement.js';
 import {news_modifier,news_action_effect,news_settle} from './news-effects.js';
 import {hidden_begin,hidden_before_action,hidden_after_action,hidden_settle} from './hidden-relations.js';
 import {prepare_negotiation,resolve_negotiation,negotiation_action_bonus} from './negotiation-phase.js';
-import {MAX_DEPLOYMENT} from './deployment-rules.js';
+import {deployment_limit} from './deployment-rules.js';
 import {alliance_preview,alliance_action_bonus,alliance_settle} from './alliances.js';
 import {combined_relations,link_action_bonus} from './combination-groups.js';
 import {ROUND_SCORE_MODEL,settle_round_scoring} from './scoring.js';
@@ -25,7 +31,7 @@ import {faction_action,faction_burst_lead,faction_plan_value,faction_settle,fact
 import {leader_profile,resolve_discipline} from './discipline.js';
 function simulation_cpu_deployment(game){
  const cpu=game.players[1];
- return choose_deployment(cpu.owned,game.agenda,MAX_DEPLOYMENT,cpu.party,'opposition',{
+ return choose_deployment(cpu.owned,game.agenda,deployment_limit(game.round),cpu.party,'opposition',{
   platforms:game.data.platforms,relations:game.data.policyRelations,allianceGame:game,alliancePlayer:1
  });
 }
@@ -44,6 +50,7 @@ export function simulate_round(game,ids){
  if(!frame||frame.round!==game.round){
  const cpuIds=game.negotiation?.oppositionPreview?.ids??simulation_cpu_deployment(game);
  if(game.data.negotiationScenes?.length&&!game.cpuNegotiation?.resolved){
+  lineup_funds(game,1,cpuIds);
   game.cpuNegotiation=prepare_negotiation(game,cpuIds,1);
   const options=game.cpuNegotiation.options.filter(o=>o.cost<=game.players[1].cash);
   const player=game.players[1],team=player.owned.filter(c=>cpuIds.includes(c.id));
@@ -54,7 +61,11 @@ export function simulate_round(game,ids){
  const teams=[game.players[0].owned.filter(c=>ids.includes(c.id)&&!is_neutral_chair(c)),game.players[1].owned.filter(c=>cpuIds.includes(c.id)&&!is_neutral_chair(c))];
  game.cooperation??={};const organizations=organization_state(game,teams);
  equipment_ai(game,cpuIds);
- const deployedIds=teams.map(team=>team.map(c=>c.id)),allianceBefore=deployedIds.map((team,i)=>alliance_preview(game,team,i)),allianceTriggers=new Set(),newsExecutionPaid=[false,false];
+ const deployedIds=teams.map(team=>team.map(c=>c.id));
+ deployedIds.forEach((ids,i)=>lineup_funds(game,i,ids,true));
+ deployedIds.forEach((ids,i)=>region_open(game,i,ids,alliance_preview(game,ids,i)));
+ game.players.forEach(p=>cash_note(p,"地区盟约"));
+ const allianceBefore=deployedIds.map((team,i)=>alliance_preview(game,team,i)),allianceTriggers=new Set(),newsExecutionPaid=[false,false];
  const links=teams.map((team,i)=>personal_links(team,game.agenda,combined_relations(game.data,team,allianceBefore[i])));
  const tactical=deployedIds.map((ids,i)=>tactical_begin(game,i,ids));
  const hiddenRuntime=deployedIds.map((ids,i)=>hidden_begin(game,i,ids,allianceBefore[i]));
@@ -67,7 +78,7 @@ export function simulate_round(game,ids){
   event?[{event,startedRound:game.activeWorld?.startedRound??game.round,strength:1}]:[];
  const pssEvents=teams.map(team=>team.flatMap(c=>game.sandbox.expose(c,newsEntries,game.round)));
  const burstLeads=teams.map((team,i)=>{const lead=faction_burst_lead(game,i,team,agenda);return lead?{id:lead.id,name:lead.displayName||lead.name}:null;});
- frame=game.roundRuntime={round:game.round,scoreModel:ROUND_SCORE_MODEL,factionVersion:2,equipmentVersion:2,pssVersion:1,pssEvents,burstLeads,ids:[...ids],cursor:0,slots,teams,organizations,links,deployedIds,allianceBefore,allianceTriggers:[...allianceTriggers],newsExecutionPaid,hiddenRuntime,tactical,agenda,domain,weights,power,trace,attempts,event,world,pendingPack:null,finished:false};
+ frame=game.roundRuntime={round:game.round,networkPower:[0,1].map(i=>network_support(game,i)),scoreModel:ROUND_SCORE_MODEL,factionVersion:2,equipmentVersion:2,pssVersion:1,pssEvents,burstLeads,ids:[...ids],cursor:0,slots,teams,organizations,links,deployedIds,allianceBefore,allianceTriggers:[...allianceTriggers],newsExecutionPaid,hiddenRuntime,tactical,agenda,domain,weights,power,trace,attempts,event,world,pendingPack:null,finished:false};
  }
  const {teams,organizations,links,deployedIds,allianceBefore,newsExecutionPaid,hiddenRuntime,agenda,domain,weights,power,trace,attempts,event,world}=frame;
  const crisis=active_crisis(game);
@@ -118,13 +129,16 @@ export function simulate_round(game,ids){
   if(stage===2)newsExecutionPaid[i]=true;
   const newsEnvironment=news_action_effect(game,i,c,resolvedAction,agenda,teams[i]);
   if(tactic.reuse||tactic.skip||slot.oppositionFree)hiddenBefore.cashCost=0;
-  const basePaid=Math.min(Math.max(0,game.players[i].cash||0),Math.max(0,hiddenBefore.cashCost||0));game.players[i].cash=(game.players[i].cash||0)-basePaid;
+  const basePaid=Math.min(Math.max(0,game.players[i].cash||0),Math.max(0,hiddenBefore.cashCost||0));game.players[i].cash=(game.players[i].cash||0)-basePaid;cash_note(game.players[i],'行动费用');
   const hidden=skill*((hiddenBefore.skillMultiplier||1)-1);
   const organizationReserve=['coordinate','negotiate'].includes(resolvedAction)?Math.min(1.2,Math.max(0,game.players[i].organization||0)*.04):0;
   const legislativeReserve=resolvedAction==='amend'?Math.min(1.2,Math.max(0,game.players[i].legislativeEfficiency||0)*.05):0;
   const negotiationChoice=negotiation_action_bonus(game,resolvedAction,stage,i);
   const equipment=frame.equipmentVersion&&!tactic.skip?equipment_power(game.players[i],c.id,resolvedAction,allianceBefore[i],frame.equipmentVersion):0;
   const explanation={...(equipment?{equipment}:{}),tactical:tactic.power,hidden,organizationReserve,legislativeReserve,negotiationChoice,alliance:allianceEffect.power,government:institution.government,committee:institution.committee,cohesion,specialEffect,priority,alignment:alignment.bonus,personal,background,minister:office.minister,partyCaucus:office.partyCaucus,cabinet:office.cabinet,relationship:relationship.bonus,pollPenalty:pollPenalty?-pollPenalty:0,resources:c.resources*.13,leadership:c.leadership*.16,expertise,synergy,environment,skill,faction,condition};
+  if(!tactic.skip&&frame.networkPower?.[i])explanation.networkSupport=frame.networkPower[i];
+  const regional=tactic.skip?0:region_action(game,i,c,resolvedAction,teams[i]);
+  if(regional)explanation.regional=regional;
   const traitRate=tactic.skip?0:trait_action_rate(game,i,c.id,resolvedAction);
   if(traitRate)explanation.characterTrait=Object.values(explanation).reduce((sum,v)=>sum+v,0)*traitRate;
   const preNews=Object.values(explanation).reduce((sum,v)=>sum+v,0);explanation.newsEnvironment=preNews*newsEnvironment.rate;explanation.newsFunding=basePaid<(hiddenBefore.cashCost||0)?-.4:0;
@@ -144,10 +158,16 @@ export function simulate_round(game,ids){
    else{game.tacticalDecision={...rt.decision,player:i};game.phase='TACTIC_DECISION';return;}
   }
   const {profile,relationship,resolvedAction,hiddenContext,basePaid,hiddenBefore,newsEnvironment,allianceEffect,explanation,value,successChance,success}=pack;
-  const scale=pack.skipped?0:pack.contributionScale??(success?1:.35),powerContribution=value*scale;
+  let scale=pack.skipped?0:pack.contributionScale??(success?1:.35);
+  const reg=region_now(game,i);
+  if(reg?.members.includes(c.id)&&!pack.skipped){
+   if(reg.key==='Nordrhein-Westfalen'&&reg.count>=5&&success&&resolvedAction==='coordinate'&&!reg.repeat&&scale>0){reg.repeat=true;scale*=1.5}
+   if(reg.key==='Mecklenburg-Vorpommern'&&reg.count>=4&&!success&&scale>0)scale+=(1-scale)*(reg.count>=5?.55:.3);
+  }
+  const powerContribution=value*scale;
   power[i]+=powerContribution;
   const hiddenAfter=pack.skipped?{scoreAdd:0,cashCost:0,events:[]}:hidden_after_action(hiddenRuntime[i],{...hiddenContext,cash:game.players[i].cash,success,paidCash:basePaid});
-  const successPaid=Math.min(Math.max(0,game.players[i].cash||0),(slot.oppositionFree?0:Math.max(0,hiddenAfter.cashCost||0)));game.players[i].cash=(game.players[i].cash||0)-successPaid;
+  const successPaid=Math.min(Math.max(0,game.players[i].cash||0),(slot.oppositionFree?0:Math.max(0,hiddenAfter.cashCost||0)));game.players[i].cash=(game.players[i].cash||0)-successPaid;cash_note(game.players[i],'行动成功费用');
   if(!pack.skipped&&relationship.kind==='crossBench'&&['negotiate','coordinate'].includes(resolvedAction))game.cooperation[c.id]=Math.max(0,Math.min(1,(game.cooperation[c.id]||0)+(success?.3:-.1)));
   if(!pack.skipped&&!slot.oppositionFree&&profile&&stage===0)attempts.push({player:i,card:c,profile,success});
   const target=teams[i].find(o=>o.id!==c.id)?.id,feedback=pack.skipped?game.sandbox.snapshot(c):game.sandbox.settle(c,success,target,`${game.round}:${stage}:${c.id}${slot.oppositionFree?':opposition-free':''}`,{
@@ -158,12 +178,12 @@ export function simulate_round(game,ids){
   const row={kind:'action',id:pack.id,cardId:c.id,party:c.party,player:i,stage,name:c.name,action:resolvedAction,relationship:relationship.kind,success,successChance,expertiseMatch:hiddenContext.expertiseMatch??domain_weight(c.domains,agenda),value:+value.toFixed(2),rawValue:value,powerContribution,contributionScale:scale,explanation,hiddenScore:hiddenAfter.scoreAdd||0,hiddenEvents:hiddenAfter.events||[],cashPaid:basePaid+successPaid+(pack.extraPaid||0),forcedSuccess:!!hiddenBefore.forceSuccess,newsEffects:newsEnvironment.contributions,allianceEffects:allianceEffect.effects,feedback,skipped:pack.skipped,partialAgreement:!!pack.partialAgreement,supports:pack.supports||null,preparationReused:!!pack.reuse,tacticalFocus:pack.focus||null,replacementReason:pack.replacementReason,...(pack.oppositionRetry?{oppositionRetry:pack.oppositionRetry}:{}),...(pack.oppositionBonuses?{oppositionBonuses:pack.oppositionBonuses}:{}),...(slot.oppositionFree?{oppositionFree:true}:{})};
   if(pack.controversy)row.controversy=pack.controversy;
   if(slot.traitReplacement){row.replacementReason='character_trait';row.supports=slot.traitSupport;}
-  trace.push(row);trait_after_action(game,i,row,frame);if(success&&pack.replacementReason==='office_takeover'){const original=trace.find(r=>r.id===pack.supports);const attempt=attempts.find(a=>a.player===i&&a.card.id===original?.cardId);if(attempt){attempt.success=true;attempt.recoveredBy=c.id;}}tactical_after_action(game,rt,row,future);if(rt.opposition?.free){frame.slots.splice(frame.cursor+1,0,rt.opposition.free);rt.opposition.free=null;}frame.cursor++;frame.pendingPack=null;frame.allianceTriggers=[...allianceTriggers];
+  trace.push(row);if(!pack.skipped)region_after(game,i,c,row,teams[i]);trait_after_action(game,i,row,frame);if(success&&pack.replacementReason==='office_takeover'){const original=trace.find(r=>r.id===pack.supports);const attempt=attempts.find(a=>a.player===i&&a.card.id===original?.cardId);if(attempt){attempt.success=true;attempt.recoveredBy=c.id;}}tactical_after_action(game,rt,row,future);if(rt.opposition?.free){frame.slots.splice(frame.cursor+1,0,rt.opposition.free);rt.opposition.free=null;}frame.cursor++;frame.pendingPack=null;frame.allianceTriggers=[...allianceTriggers];
   if(rt.decision){if(i===1)tactical_resolve(game,rt,rt.decision.choices[0].id,null);else{game.tacticalDecision={...rt.decision,player:i};game.phase='TACTIC_DECISION';return;}}
  }
 
- const discipline=resolve_discipline(game,attempts,teams);
- const effectLedger=[0,1].map(i=>{
+ const discipline=frame.weekGate?.discipline??resolve_discipline(game,attempts,teams);
+ const effectLedger=frame.weekGate?.effectLedger??[0,1].map(i=>{
   const scale=organizations[i].scale,beforeOrganization=power[i],factorPower={};
   for(const row of trace.filter(r=>r.kind==='action'&&r.player===i)){
    row.organizedContribution=row.powerContribution*scale;
@@ -173,24 +193,34 @@ export function simulate_round(game,ids){
   power[i]=Math.max(0,unclamped);
   return {beforeOrganization,scale,factorPower,disciplinePower,clampAdjustment:power[i]-unclamped,finalPower:power[i]};
  });
+ if(game.parliament&&!frame.weekResult){
+  frame.weekGate={discipline,effectLedger}
+  game.phase='WEEK'
+  return
+ }
  trace.push(...discipline.trace);
  const policy=policy_outcome(game,power,trace);
  const scoreModel=frame.scoreModel??'independent-performance-v1';
  const {breakdown:scoreBreakdown,questionResponse}=settle_round_scoring({power,trace,teams,policy,procedure:game.agenda.procedure,discipline,scoreModel});tactical_policy(game,policy,scoreBreakdown);const scores=scoreBreakdown.map(b=>b.total);
  const allianceSettlements=deployedIds.map((team,i)=>{
-  const settlement=alliance_settle(game,i,team,trace,game.round,game.logs,allianceBefore[i]);tactical_defer_grant(game,frame.tactical[i],settlement);game.players[i].cash+=settlement.cash||0;game.players[i].income+=settlement.income||0;
+  const settlement=alliance_settle(game,i,team,trace,game.round,game.logs,allianceBefore[i]);tactical_defer_grant(game,frame.tactical[i],settlement);const advances=game.players[i].cashBook?.advanced||{};
+  settlement.paidAtLineup=settlement.payouts.reduce((n,r)=>n+(advances[r.id]||0),0);
+  cash_award(game,i,'盟约结算',settlement.cash-settlement.paidAtLineup,game.round>=match_round_limit(game));game.players[i].income+=settlement.income||0;
   return {before:allianceBefore[i],...settlement};
  });
  const characterTraits=allianceSettlements.map((settlement,i)=>trait_settle(game,i,settlement));
- const newsResults=news_settle(game,teams,allianceSettlements,trace,scoreBreakdown,policy.passed);
- for(let i=0;i<2;i++){game.players[i].cash=Math.max(0,game.players[i].cash+newsResults[i].cash);if(newsResults[i].score){scoreBreakdown[i].news=newsResults[i].score;scoreBreakdown[i].total=Math.round((scoreBreakdown[i].total+newsResults[i].score)*10)/10;scores[i]=scoreBreakdown[i].total;}}
+ // A positive response to a parliamentary inquiry does not enact legislation.
+ const enacted=policy.passed&&game.agenda.procedure!=='question';
+ const newsResults=news_settle(game,teams,allianceSettlements,trace,scoreBreakdown,enacted);
+ for(let i=0;i<2;i++){cash_award(game,i,'新闻奖励',newsResults[i].cash,game.round>=match_round_limit(game));if(newsResults[i].score){scoreBreakdown[i].news=newsResults[i].score;scoreBreakdown[i].total=Math.round((scoreBreakdown[i].total+newsResults[i].score)*10)/10;scores[i]=scoreBreakdown[i].total;}}
  const hiddenRelations=deployedIds.map((team,i)=>{
   const settlement=hidden_settle(game,i,team,{...allianceSettlements[i],cash:allianceSettlements[i].cash+newsResults[i].cash+(game.tacticalGrants?.[i]||0)+Math.max(0,game.news?.edition?.start?.[i]?.cash||0)},trace,game.round,hiddenRuntime[i]);
-  const p=game.players[i];p.cash=Math.max(0,p.cash+(settlement.cash||0));p.income+=(settlement.income||0);p.organization=Math.max(0,(p.organization||0)+(settlement.organization||0));p.legislativeEfficiency=Math.max(0,(p.legislativeEfficiency||0)+(settlement.legislativeEfficiency||0));
+  const p=game.players[i];settlement.paidAtLineup=p.cashBook?.advanced.hidden||0;
+  cash_award(game,i,'隐藏盟约结算',settlement.cash-settlement.paidAtLineup,game.round>=match_round_limit(game));p.income+=(settlement.income||0);p.organization=Math.max(0,(p.organization||0)+(settlement.organization||0));p.legislativeEfficiency=Math.max(0,(p.legislativeEfficiency||0)+(settlement.legislativeEfficiency||0));
   if(settlement.score){scoreBreakdown[i].hidden=settlement.score;scoreBreakdown[i].total=Math.round((scoreBreakdown[i].total+settlement.score)*10)/10;scores[i]=scoreBreakdown[i].total;}
   return settlement;
  });
- const tacticalResults=frame.tactical.map((rt,i)=>{const settled=tactical_settle(game,rt,trace,policy.passed);game.players[i].cash+=settled.cash;if(settled.score){const awards=settled.oppositionAwards||[];for(const a of awards)scoreBreakdown[i][a.channel]+=a.score;const tacticalOther=settled.score-awards.reduce((sum,a)=>sum+a.score,0);if(tacticalOther)scoreBreakdown[i].tactics=tacticalOther;scoreBreakdown[i].total=Math.round((scoreBreakdown[i].total+settled.score)*10)/10;scores[i]=scoreBreakdown[i].total;}return settled;});
+ const tacticalResults=frame.tactical.map((rt,i)=>{const settled=tactical_settle(game,rt,trace,enacted);cash_award(game,i,'战术奖励',settled.cash,game.round>=match_round_limit(game));if(settled.score){const awards=settled.oppositionAwards||[];for(const a of awards)scoreBreakdown[i][a.channel]+=a.score;const tacticalOther=settled.score-awards.reduce((sum,a)=>sum+a.score,0);if(tacticalOther)scoreBreakdown[i].tactics=tacticalOther;scoreBreakdown[i].total=Math.round((scoreBreakdown[i].total+settled.score)*10)/10;scores[i]=scoreBreakdown[i].total;}return settled;});
  for(let i=0;i<2;i++)allianceSettlements[i].after=alliance_preview(game,deployedIds[i],i);
  const factionResults=frame.factionVersion?teams.map((team,i)=>faction_settle(game,i,team,trace,allianceBefore[i],frame.factionVersion)):null;
  factionResults?.forEach(({score},i)=>{
@@ -201,9 +231,36 @@ export function simulate_round(game,ids){
   scoreBreakdown[i].crisis=score;
   scoreBreakdown[i].total=scores[i]=Math.round((scores[i]+score)*10)/10;
  });
+ if(frame.weekResult)frame.weekResult.points.forEach((points,i)=>{
+  const bonus=Math.round(points)/10
+  scoreBreakdown[i].parliament=bonus
+  scoreBreakdown[i].total=scores[i]=Math.round((scores[i]+bonus)*10)/10
+ })
  game.players.forEach((p,i)=>p.score=Math.round((p.score+scores[i])*10)/10);const firewall=teams.map((team,i)=>firewall_penalty(game.players[i].party,team));settle_public_opinion(game,scores,firewall,factionResults);for(let i=0;i<2;i++)if(firewall[i])game.log('firewall',{player:i,amount:firewall[i]});
- game.result={...(crisisResult?{crisis:crisisResult}:{}),scoreModel,scoringVersion:game.data.hiddenRelations?.length?'hidden-relations-v2':'linked-effects-v1',scoreBreakdown,...(questionResponse?{questionResponse}:{}),effectLedger,pollShares:structuredClone(game.polls.shares),domainWeights:weights,firewall,trace,power:power.map(x=>+x.toFixed(2)),scores,passed:policy.passed,procedure:game.agenda.procedure,teams,polls:structuredClone(game.polls.changes),discipline,organizations,policy,links:links.map(l=>l.active)};
+ game.result={...(frame.weekResult?{week:frame.weekResult}:{}),...(crisisResult?{crisis:crisisResult}:{}),scoreModel,scoringVersion:game.data.hiddenRelations?.length?'hidden-relations-v2':'linked-effects-v1',scoreBreakdown,...(questionResponse?{questionResponse}:{}),effectLedger,pollShares:structuredClone(game.polls.shares),domainWeights:weights,firewall,trace,power:power.map(x=>+x.toFixed(2)),scores,passed:policy.passed,procedure:game.agenda.procedure,teams,polls:structuredClone(game.polls.changes),discipline,organizations,policy,links:links.map(l=>l.active)};
  if(frame.pssVersion)game.result.pss={version:frame.pssVersion,exposures:frame.pssEvents};
  game.result.characterTraits=structuredClone(characterTraits);game.result.factionEffects=factionResults;game.result.burstLeads=frame.burstLeads;game.result.tactics=tacticalResults;game.result.news=structuredClone(game.news?.edition||null);game.result.newsEffects=newsResults;game.result.alliances=allianceSettlements;game.result.hiddenRelations=hiddenRelations;game.result.negotiation=structuredClone(game.negotiation||null);game.result.cpuNegotiation=structuredClone(game.cpuNegotiation||null);
+ game.result.regions=game.players.map((p,i)=>{const r=region_now(game,i);return r?structuredClone({...r,total:region_layers(game,i)}):null});
+ game.players.forEach(p=>cash_note(p,'议程收支'));
  game.history.push({round:game.round,agenda:game.agenda,result:structuredClone(game.result)});game.phase='RESULT';frame.finished=true;game.tacticalDecision=null;
+}
+
+export function lineup_funds(game,i,ids,confirmed=false){
+ const p=game.players[i],b=p.cashBook;
+ if(!b||b.round!==game.round)return;
+ const advance=(key,label,amount)=>{
+  const delta=amount-(b.advanced[key]||0);
+  if(delta<=0)return;
+  p.cash+=delta;b.advanced[key]=amount;cash_note(p,label);
+ };
+ const hidden=hidden_preview(game,i,ids).filter(r=>r.active);
+ advance('hidden','固定隐藏盟约',hidden.reduce((n,r)=>n+r.baseCash,0));
+ const routes=alliance_preview(game,ids,i);
+ const payouts=alliance_economy_preview(game,i,ids,game.round,game.logs,routes).payouts;
+ const finance=routes.find(r=>r.active&&r.category==='working_group'&&/财政|Finanzen/.test(JSON.stringify(r.name)));
+ for(const row of payouts){
+  if(row.id===finance?.id&&(!confirmed||game.tacticalPlans?.[i]?.finance==='delay'))continue;
+  // Dynamic bonuses depend on the final authorized lineup.
+  advance(row.id,row.refund?'预算返还':row.id===finance?.id?'财政拨款':'编队奖励',row.cash-(confirmed?0:row.activeBonus||0));
+ }
 }

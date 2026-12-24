@@ -1,3 +1,4 @@
+import {region_now,region_layers,region_gain} from './regional.js';
 import {faction_poll_change} from './factions.js';
 
 // Fictional live opinion within the match; never real-time electoral polling.
@@ -43,10 +44,17 @@ export function settle_public_opinion(game,scores,firewall=[],factions=null){
   const cushion=+(adjusted-change).toFixed(2);
   if(cushion)passive.events.push({key:'poll_cushion',value:cushion});
   changes[p.party]=adjusted+(passive?.poll||0);
+  const reg=region_now(game,i),L=region_layers(game,i);
+  if(reg?.count>=4&&reg.key==='Brandenburg'&&changes[p.party]<0)changes[p.party]/=1+.025*L;
+  if(reg?.count>=4&&reg.key==='Berlin'&&changes[p.party]>0)changes[p.party]*=1+.015*L;
  }
  update_polls(game.polls,changes,`result:${game.round}`);
  const penalties={};game.players.forEach((p,i)=>{if(firewall[i])penalties[p.party]=-firewall[i];});if(Object.keys(penalties).length)update_polls(game.polls,penalties,`firewall:${game.round}`);
  // The UI and exported round record must show the combined change, not only the last penalty.
  if(game.polls.processed.length>processed)game.polls.changes=Object.entries(game.polls.shares).map(([party,after])=>({party,before:before[party],after,delta:+(after-before[party]).toFixed(2)}));
+ if(!resultSettled)game.players.forEach((p,i)=>{
+  const r=region_now(game,i);
+  if(r?.key==='Brandenburg'&&poll_share(game.polls.shares,p.party)<poll_share(game.pollRoundStart||before,p.party))region_gain(game,i,'民调回落',2);
+ });
  refresh_poll_pressure(game);
 }

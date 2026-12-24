@@ -9,14 +9,17 @@ export function policy_relation(owner,other,agenda,platforms={},relations=[]){
 // Policy credit measures a change, never merely being near a default centre.
 export function policy_outcome(game,power,trace){
  const clamp=v=>Math.max(-1,Math.min(1,Number.isFinite(v)?v:0));
- const axis=policy_axis(game.agenda),platforms=game.data.platforms||{},passed=power[0]>=power[1];
+ const axis=policy_axis(game.agenda),platforms=game.data.platforms||{},passed=game.roundRuntime?.weekResult?.passed??(power[0]>=power[1]);
  const statusQuo=clamp(game.agenda.policy?.statusQuo??0),draft=clamp(game.agenda.policy?.proposalValue??(game.agenda.policy?.proposalDirection??1)*.6);
  const target=game.players.map(p=>clamp(platforms[p.party]?.positions?.[axis]??0));
  const activity=[0,1].map(i=>trace.filter(r=>r.kind==='action'&&r.player===i&&r.success).reduce((sum,r)=>sum+(r.action==='amend'?(r.expertiseMatch??1):r.action==='negotiate'?.6:0),0));
  const weight=power.map((v,i)=>Math.max(0,v)*(1+Math.min(.6,activity[i]*.1))),total=weight[0]+weight[1]||1;
  const negotiated=(target[0]*weight[0]+target[1]*weight[1])/total;
  const negotiationWeight=Math.min(.55,.1+(activity[0]+activity[1])*.05);
- const proposalValue=clamp(draft*(1-negotiationWeight)+negotiated*negotiationWeight);
+ const choice=game.roundRuntime?.weekResult?.decision;
+ const selectedDraft=choice?.id===game.agenda.id&&choice?.choices&&game.agenda.procedure!=='question'?
+  clamp(statusQuo+(draft-statusQuo)*(.5+.5*choice.choices[0])):draft;
+ const proposalValue=clamp(selectedDraft*(1-negotiationWeight)+negotiated*negotiationWeight);
  const value=game.agenda.procedure==='question'?null:passed?proposalValue:statusQuo;
  const progress=target.map(t=>value===null?0:Math.max(0,Math.abs(t-statusQuo)-Math.abs(t-value)));
  const preventedRegression=target.map((t,i)=>value===null||passed||i===0?0:Math.max(0,Math.abs(t-proposalValue)-Math.abs(t-statusQuo)));

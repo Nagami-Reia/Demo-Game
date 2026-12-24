@@ -1,4 +1,5 @@
 /* Horizontal counterpart of the opening identity card. */
+.faction-board {filter:drop-shadow(2px 5px 5px #1a26321f)}
 .faction-board > section {
  --faction-cut:10px;
  position:relative;
@@ -10,25 +11,9 @@
  padding:0;
  border-radius:0;
  border-top:2px solid var(--party-accent);
- background:transparent;
- box-shadow:2px 5px 9px #1a26321f;
-}
-.faction-board > section::before {
- content:'';
- position:absolute;
- z-index:-2;
- inset:5px -5px -5px 6px;
- background:color-mix(in srgb,var(--line),transparent 35%);
- clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),calc(100% - 9px) 100%,0 100%);
- pointer-events:none;
-}
-.faction-board > section::after {
- content:'';
- position:absolute;
- inset:0;
- z-index:-1;
  background:var(--paper);
- pointer-events:none;
+ /* Cut the full border box, including the readout in stacked layouts. */
+ clip-path:polygon(0 0,100% 0,100% 100%,var(--faction-cut) 100%,0 calc(100% - var(--faction-cut)));
 }
 .faction-board-label {
  position:relative;
@@ -40,7 +25,7 @@
  padding:12px 16px 12px 12px;
  color:#f2f6fa;
  background:linear-gradient(145deg,#39434b 0 38%,#303940 38% 60%,#252b30 60%);
- clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,var(--faction-cut) 100%,0 calc(100% - var(--faction-cut)));
+ clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);
 }
 .faction-board-label::before {
  content:'';

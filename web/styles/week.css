@@ -64,8 +64,8 @@ body.week-mode{height:100vh;height:100dvh;display:flex;flex-direction:column;ove
 .week-mode .screen{height:100%;display:grid;align-content:safe center;justify-items:center;gap:18px}
 .week-mode .speakers>.delegate{padding:7px;background:var(--soft)}
 .week-mode .live{outline:2px solid var(--accent)}
-.week-mode .speech{width:min(680px,95%);animation:week-speak .19s ease-out}
-@keyframes week-speak{from{opacity:0}}
+.week-mode .speech{width:min(680px,95%);animation:week-speak .28s ease-out}
+@keyframes week-speak{from{opacity:0;transform:translateX(16px)}}
 .quiet .week-mode *{animation:none!important;transition:none!important}
 @media(max-height:740px){
  .week-mode #main{margin:5px auto}
@@ -245,4 +245,56 @@ body.week-mode{height:100vh;height:100dvh;display:flex;flex-direction:column;ove
 @media(max-width:760px){
  .week-mode #panels.movie{grid-template-rows:auto auto}
  .week-mode .whip svg{max-height:235px}
+}
+
+/* Motion review: keep the seats and the panel geometry fixed. */
+.week-mode .movie .screen{align-content:start;padding-top:clamp(4px,4vh,42px)}
+.week-mode #heading{position:relative}
+.week-mode .phase-cue{position:absolute;z-index:6;left:0;top:0;padding:7px 20px;pointer-events:none;background:var(--ink);color:var(--paper);font-weight:700;animation:phase-title 980ms ease-out both}
+.week-mode .phase-cue:after{content:"";position:absolute;inset:auto 0 0;height:3px;background:var(--accent);animation:local-wipe 360ms 180ms ease-out backwards}
+.week-mode .revision-cue{font-size:13px;line-height:1.55;padding:9px 12px;margin-bottom:10px;background:var(--soft);border-left:3px solid var(--accent)}
+.week-mode .revision-cue del{color:var(--muted)}
+.week-mode .revision-cue ins{display:inline-block;text-decoration:none;color:var(--accent);font-weight:700;animation:local-wipe 420ms ease-out}
+.week-mode .roll-bar{background:var(--line);height:8px;margin:12px 0;overflow:hidden;border-radius:4px}
+.week-mode .roll-bar i{display:block;width:var(--votes);height:100%;background:var(--accent);animation:local-wipe 760ms cubic-bezier(.15,.72,.23,1)}
+.week-mode .roll-outcome{animation:roll-reveal 260ms 760ms ease-out backwards}
+.week-mode .movie .delegate.live{animation:seat-light 220ms ease-out}
+.week-mode .movie.fast .roll-bar i{animation-duration:300ms}
+.week-mode .movie.fast .roll-outcome{animation-duration:140ms;animation-delay:300ms}
+.week-mode .movie.paused *{animation-play-state:paused}
+@keyframes phase-title{0%{clip-path:inset(0 100% 0 0)}31%,81%{clip-path:inset(0);opacity:1}100%{opacity:0}}
+@keyframes local-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes roll-reveal{from{opacity:0;transform:translateY(8px)}}
+@keyframes seat-light{from{background:var(--soft);outline-color:transparent}}
+@keyframes pact-rise{0%,100%{box-shadow:0 0 0 0 transparent}30%{box-shadow:0 0 0 4px var(--accent)}}
+@keyframes slot-fill{0%{opacity:0;transform:translateY(7px)}20%,82%{opacity:1;transform:none}100%{opacity:0}}
+.slot-receipt{display:none}
+@media(prefers-reduced-motion:no-preference){
+ .alliance-chip.pact-rise{animation:pact-rise 540ms ease-out}
+ .card.equipment-confirmed .attributes::before,.card.equipment-confirmed .attributes::after{animation:local-wipe 300ms 180ms ease-out backwards}
+ .card .slot-receipt{display:block;position:absolute;z-index:5;top:12%;left:5%;right:5%;padding:10px;background:var(--paper);color:var(--ink);border:1px solid var(--accent);border-radius:5px;text-align:center;pointer-events:none;animation:slot-fill 1250ms both}
+}
+
+/* Keep the vote rail in the same place across decisions and playback. */
+.week-mode #frame,.week-mode #workspace,.week-mode #heading{
+ min-width:0;width:100%;box-sizing:border-box
+}
+.week-mode #panels:is(.meeting,.movie){
+ width:100%;max-width:100%;min-width:0;box-sizing:border-box;contain:inline-size;
+ scrollbar-gutter:stable;overflow-wrap:anywhere
+}
+.week-mode #panels:is(.meeting,.movie)>*{min-width:0;max-width:100%}
+@media(min-width:901px){
+ .week-mode #panels:is(.meeting,.movie){
+  grid-template-columns:minmax(0,1fr) clamp(278px,28vw,370px);
+  gap:14px;padding-inline:16px
+ }
+}
+@media(min-width:991px){
+ .week-mode .fork:has(>div:nth-child(4)){
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:8px;
+  background:linear-gradient(var(--muted),var(--muted)) center / 1px 100% no-repeat
+ }
+ .week-mode .fork:has(>div:nth-child(4))>div:nth-child(odd):after{left:50%;right:0}
+ .week-mode .fork:has(>div:nth-child(4))>div:nth-child(even):after{left:0;right:50%}
 }

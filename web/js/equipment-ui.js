@@ -108,7 +108,20 @@ export function equipment_bind({getGame,getIds,render,t,loc,esc}){
  const cardOf=el=>el.closest('.card-bookmarks')?null:el.closest('[data-equipment-card]');
  const status=msg=>{const el=document.querySelector('.equipment-status');if(el)el.textContent=t(msg);};
  const execute=(action,args)=>{
-  try{getGame().command(action,args);picked=null;dragging=null;choice=null;show(null);equipment_preserve_scroll(render);status('equipmentDone');}
+  try{getGame().command(action,args);picked=null;dragging=null;choice=null;show(null);equipment_preserve_scroll(render);status('equipmentDone');
+   if(action==='equipment_assign'){
+    const card=[...document.querySelectorAll('[data-equipment-card]')].find(el=>el.dataset.equipmentCard===args.id);
+    if(card){
+     card.classList.add('equipment-confirmed');
+     const slot=card.querySelector('[data-equipment-slot="'+args.slot+'"]');
+     if(slot){
+      const note=document.createElement('span');
+      note.className='slot-receipt';note.textContent=slot.textContent.trim();
+      card.append(note);note.addEventListener('animationend',()=>note.remove());
+     }
+    }
+   }
+  }
   catch(err){status(err.message);}
  };
  function show(card,slot){

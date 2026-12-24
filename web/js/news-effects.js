@@ -1,3 +1,4 @@
+import {regional_limit} from './regional.js';
 import {agenda_weights} from './agenda-domains.js';
 const news_bound=(n,lo,hi)=>Math.max(lo,Math.min(hi,Number.isFinite(n)?n:0));
 function news_score_attribution(events,total,kind){
@@ -67,7 +68,7 @@ export function news_settle(game,teams,normalSettlements,trace,breakdowns,passed
    const layer=news_modifier(game,player,'allianceLayers',rc),repeat=news_modifier(game,player,'allianceRepeat',rc),boost=news_modifier(game,player,'allianceCash',rc);
    const regularGrowth=(settlement.gains||[]).filter(g=>g.id===route.id).reduce((n,g)=>n+g.add,0),payout=(settlement.payouts||[]).filter(g=>g.id===route.id).reduce((n,g)=>n+g.cash,0);
    const add=route.layerCap===0?0:Math.max(0,Math.round(layer.value)+(repeat.value>0?1:0)*regularGrowth);
-   if(add){owner.alliances??={layers:{}};owner.alliances.layers??={};const from=owner.alliances.layers[route.id]||0,to=Math.min(route.layerCap||999,from+add);owner.alliances.layers[route.id]=to;if(to>from)gains.push({id:route.id,name:route.name,from,to,add:to-from,source:'news'});}
+   if(add){owner.alliances??={layers:{}};owner.alliances.layers??={};const from=owner.alliances.layers[route.id]||0,to=Math.min(regional_limit(route),from+add);owner.alliances.layers[route.id]=to;if(to>from)gains.push({id:route.id,name:route.name,from,to,add:to-from,source:'news'});}
    const boundedBoost=news_bound(boost.value,-.5,.75),boostScale=boost.value?boundedBoost/boost.value:1;
    const reward=payout*(boundedBoost+(repeat.value>0?1:0));cash+=reward;
    if(route.layerCap!==0)for(const e of layer.contributions)events.push({...e,routeId:route.id});

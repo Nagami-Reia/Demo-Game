@@ -13,7 +13,8 @@ export function card_facts(card,data,lang='zh'){
  const birthplace=born?.match(/\bin\s+(.+?)\s*$/)?.[1]||'';
  const state=tags.find(d=>d.category==='state');
  const previousState=(data.regionalLinks||[]).find(g=>g.members?.some(m=>m.id===card.id));
- const groups=tags.filter(d=>d.category==='working_group').map(d=>local(d.name));
+ const formal=memberships.flatMap(r=>r.formalGroups||[]).map(local);
+ const groups=formal.length?formal:tags.filter(d=>d.category==='working_group').map(d=>local(d.name)+(data.inferredGroups?.[card.id]===d.id?local({zh:'（游戏归类）',de:' (Spielzuordnung)',en:' (game assignment)'}):''));
  // Older sourced records remain useful for people outside the imported snapshots.
  if(!groups.length)for(const g of data.workingGroups||[])if(g.members?.some(m=>m.id===card.id))groups.push(lang==='zh'?(g.nameZh||g.name).replace(/^CDU\/CSU联邦议院党团/,''):g.sourceName||g.name);
  const professions=memberships.flatMap(r=>(r.qualifications||[]).map(q=>local(q.name)));

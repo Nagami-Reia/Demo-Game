@@ -1,3 +1,4 @@
+import {regional_limit} from './regional.js';
 import {match_round_limit} from './crisis.js';
 import {EQUIPMENT_ITEMS} from './equipment-data.js';
 import {alliance_preview} from './alliances.js';
@@ -12,15 +13,16 @@ export function equipment_cash(game,i){
 }
 function equipmentRoutes(game,item,id){
  const tags=new Set((game.data.allianceTags||[]).filter(row=>row.id===id).flatMap(row=>row.tags));
- return (game.data.allianceDefinitions||[]).filter(r=>tags.has(r.id)&&(r.layerCap??999)>0&&
+ return (game.data.allianceDefinitions||[]).filter(r=>tags.has(r.id)&&(regional_limit(r))>0&&
   (!item.route||r.id===item.route)&&(!item.category||r.category===item.category));
 }
 export function equipment_compatible(game,i,item){
+ if(item.kind==='cash')return game.round<match_round_limit(game);
  if(item.kind!=='layers')return true;
  return game.players[i].owned.some(c=>!is_neutral_chair(c)&&equipmentRoutes(game,item,c.id).length>0);
 }
 function equipmentDraw(game,i,state){
- const pool=Object.entries(EQUIPMENT_ITEMS).filter(([id,item])=>!item.retired&&id!==state.last&&(id!=='coin'||game.round<match_round_limit(game))&&equipment_compatible(game,i,EQUIPMENT_ITEMS[id]));
+ const pool=Object.entries(EQUIPMENT_ITEMS).filter(([id,item])=>!item.retired&&id!==state.last&&(item.kind!=='cash'||game.round<match_round_limit(game))&&equipment_compatible(game,i,EQUIPMENT_ITEMS[id]));
  const counts={};for(const [,item] of pool)counts[item.rarity]=(counts[item.rarity]||0)+1;
  const weight=item=>equipmentWeights[item.rarity]/counts[item.rarity];
  state.rng=(Math.imul(state.rng,1664525)+1013904223)>>>0;
@@ -46,7 +48,7 @@ export function equipment_funding(game){
 }
 export function equipment_buy(game,i){
  const state=equipment_open(game,i),item=EQUIPMENT_ITEMS[state.offer],p=game.players[i];
- if(!item||equipment_cash(game,i)<item.price)throw Error('equipment_unavailable');
+ if(!item||!equipment_compatible(game,i,item)||equipment_cash(game,i)<item.price)throw Error('equipment_unavailable');
  const piece={uid:state.next++,id:state.offer};
  p.cash-=item.price;state.offer=null;state.inventory.push(piece);
  game.log('equipment_bought',{player:i,item:piece.id,amount:item.price});
@@ -72,7 +74,7 @@ export function equipment_target(game,i,uid,id,ids=[]){
  const active=new Set(alliance_preview(game,ids,i).filter(r=>r.active).map(r=>r.id));
  const routes=equipmentRoutes(game,item,id).map(r=>{
   const before=p.alliances?.layers?.[r.id]||0;
-  return {id:r.id,name:r.name,before,amount:Math.min((active.has(r.id)&&item.active)||item.amount,(r.layerCap??999)-before)};
+  return {id:r.id,name:r.name,before,amount:Math.min((active.has(r.id)&&item.active)||item.amount,(regional_limit(r))-before)};
  }).filter(r=>r.amount>0);
  return {item,piece,routes,valid:routes.length>0};
 }

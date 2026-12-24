@@ -71,14 +71,17 @@ export async function reveal_round_settlement(page){
  if(!round_motion_available(verdict)||!scores)return;
  const children=[...page.children];
  const followup=children.slice(children.indexOf(verdict)+1).filter(el=>!el.hidden);
- followup.forEach(el=>el.hidden=true);
+ // Reserve the final layout while revealing it: display:none made the page
+ // collapse, clamp scroll position, then grow again during settlement.
+ const states=followup.map(el=>({el,visibility:el.style.visibility,inert:el.inert}));
+ states.forEach(({el})=>{el.style.visibility='hidden';el.inert=true;});
  await round_motion_play(verdict,[
   {opacity:0,transform:'translateY(-8px)',clipPath:'inset(0 0 70% 0)'},
   {opacity:1,transform:'translateY(0)',clipPath:'inset(0 -6px -6px 0)'},
  ],270);
  await round_motion_dwell(560);
  if(!scores.isConnected)return;
- followup.forEach(el=>el.hidden=false);
+ states.forEach(({el,visibility,inert})=>{el.style.visibility=visibility;el.inert=inert;});
  animate_policy_scores(scores);
  await round_motion_play(scores,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],280);
 }
@@ -89,4 +92,11 @@ export function announce_transition(element,label,{duration=2400,remove=false}={
  const reduce=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const animation=!reduce&&element.animate?.([{opacity:0,transform:'translate(-50%, -8px)'},{opacity:1,transform:'translate(-50%, 0)',offset:.08},{opacity:1,transform:'translate(-50%, 0)',offset:.91},{opacity:0,transform:'translate(-50%, -4px)'}],{duration,easing:'ease-out'});
  const run={animation,timer:setTimeout(()=>{if(motionRuns.get(element)===run){element.classList.remove('play');animation?.cancel();if(remove)element.remove();motionRuns.delete(element);}},duration)};motionRuns.set(element,run);
+}
+
+export function dismiss_transition(element){
+ if(!element)return;
+ const run=motionRuns.get(element);
+ if(run){clearTimeout(run.timer);run.animation?.cancel();motionRuns.delete(element);}
+ element.classList.remove('play');element.textContent='';
 }

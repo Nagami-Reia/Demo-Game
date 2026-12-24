@@ -11,8 +11,12 @@ export function prepare_negotiation(game,ids,player=0){
  const scenes=game.data.negotiationScenes||[],weights=agenda_weights(game.agenda),cross=negotiation_cross(game,ids,player);
  const eligible=scenes.filter(s=>!s.domains?.length||s.domains.some(d=>(weights[d]||0)>0));
  if(!scenes.length)throw Error('negotiation_unavailable');
- const scene=game.pick(eligible.length?eligible:scenes);
+ const primary=game.parliament?scenes.filter(s=>s.domains?.includes(game.agenda.domain)):[]; 
+ const scene=game.pick(primary.length?primary:eligible.length?eligible:scenes);
  const state={player,round:game.round,ids:[...ids],sceneId:scene.id,title:scene.title,description:scene.description,resolved:false,options:scene.options.map(o=>{const environment=news_modifier(game,player,'negotiationCost',{agenda:game.agenda,team:game.players[player].owned.filter(c=>ids.includes(c.id))}).value;const baseCost=o.cost>0?negotiation_clamp(Math.round(o.cost+(cross?1:0)+(game.agenda.procedure==='question'?1:0)+environment),1,8):0;return {...o,baseCost,cost:negotiation_fee(game,ids,player,baseCost),effects:{...o.effects}};})};
+ if(game.parliament){
+  state.title=game.agenda.title;state.description=game.agenda.summary
+ }
  tactical_prepare(game,player,state);
  for(const option of state.options)if(option.tacticalKind)option.cost=negotiation_fee(game,ids,player,option.baseCost);
  return state;

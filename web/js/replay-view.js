@@ -1,7 +1,8 @@
 import {PSS_CHANNELS} from './political-state.js';
 
 export function round_verdict_key(result){
- if(result.procedure!=='question')return result.passed?'passed':'blocked';
+ if(result.week?.decision?.procedure==='question')return result.passed?'questionGood':'questionBad';
+ if(result.week||result.procedure!=='question')return result.passed?'passed':'blocked';
  const power=result.effectLedger?.map(row=>row.finalPower)??result.power;
  if(power?.length===2&&power[0]===power[1])return 'questionEven';
  return result.passed?'questionGood':'questionBad';
@@ -11,8 +12,8 @@ export function round_score_view(result,t,labels){
  const breakdown=result.scoreBreakdown;
  if(!breakdown)return '';
  const question=result.procedure==='question',response=result.questionResponse;
- const rows=['procedure','policy','influence','execution','cooperation','hidden','news','tactics','faction','crisis'];
- const label=key=>key==='policy'?t(question?'questionScore':'policyGoalScore'):t('score_'+key);
+ const rows=['procedure','policy','influence','execution','cooperation','hidden','news','tactics','faction','crisis','parliament'];
+ const label=key=>key==='parliament'?'议会周':key==='policy'?t(question?'questionScore':'policyGoalScore'):t('score_'+key);
  const score=value=>Number(value??0).toFixed(1);
  const signed=value=>value>0?'+'+score(value):value<0?'−'+score(-value):score(0);
  const policy=result.policy;

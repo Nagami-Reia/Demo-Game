@@ -1,3 +1,5 @@
+import {deployment_limit} from './deployment-rules.js';
+import {regional_limit,regional_plan} from './regional.js';
 import {agenda_weights} from './agenda-domains.js';
 import {is_neutral_chair} from './roles.js';
 
@@ -13,18 +15,18 @@ const alliance_generic=def=>def.category==='professional'||(def.category==='poli
 export const alliance_passive_generic=def=>alliance_generic(def)&&def.layerCap===0;
 const ALLIANCE_GENERIC_ACTION_CAP=.32;
 const alliance_tierValue=(values,tier,fallback=0)=>tier<1?0:Array.isArray(values)?(values[Math.min(tier,values.length)-1]??fallback):Number.isFinite(values)?values:fallback;
-const alliance_capLayers=(n,def)=>Math.min(def.layerCap??(alliance_modern(def)?999:24),Math.floor(alliance_value(n)));
+const alliance_capLayers=(n,def)=>Math.min(regional_limit(def,alliance_modern(def)?999:24),Math.floor(alliance_value(n)));
 const alliance_stateLayers=(game,player,def)=>alliance_capLayers(alliance_ledger(game,player).layers?.[def.id],def);
 function alliance_selected(game,ids,player){
  const own=game.players?.[player]?.owned||[],wanted=new Set((ids||[]).map(x=>typeof x==='string'?x:x?.id));
- return [...new Map(own.filter(c=>wanted.has(c.id)&&!is_neutral_chair(c)).map(c=>[c.id,c])).values()].slice(0,5);
+ return [...new Map(own.filter(c=>wanted.has(c.id)&&!is_neutral_chair(c)).map(c=>[c.id,c])).values()].slice(0,deployment_limit(game.round));
 }
 function alliance_snapshot(game,ids,player,includeAvailable=false){
  const team=alliance_selected(game,ids,player),owned=includeAvailable?[...new Map((game.players?.[player]?.owned||[]).filter(c=>!is_neutral_chair(c)).map(c=>[c.id,c])).values()]:[];
  const tags=new Map();for(const row of alliance_tagRows(game)){const set=tags.get(row.id)||new Set();for(const tag of row.tags||[])set.add(tag);tags.set(row.id,set);}
  return alliance_definitions(game).map(def=>{
   const members=team.filter(c=>tags.get(c.id)?.has(def.id)).map(c=>c.id);
-  const plan=game.tacticalPlans?.[player],authorised=!!(game.data.tacticalEffects?.enabled&&plan?.round===game.round&&plan?.authorization===def.id&&def.category==='working_group'&&members.length>=1&&!members.includes('mdb_Philipp_Amthor')&&['Merz','mdb_Philipp_Amthor'].every(id=>team.some(c=>c.id===id)));
+  const plan=game.tacticalPlans?.[player],authorised=!!(game.data.tacticalEffects?.enabled&&plan?.round===game.round&&plan?.authorization===def.id&&def.category==='working_group'&&def.bloc!=='opposition'&&members.length>=1&&!members.includes('mdb_Philipp_Amthor')&&['Merz','mdb_Philipp_Amthor'].every(id=>team.some(c=>c.id===id)));
   if(authorised)members.push('mdb_Philipp_Amthor');const count=members.length;
   const thresholds=def.thresholds||[def.threshold||2],threshold=thresholds[0],tier=thresholds.filter(n=>count>=n).length;
   const layers=alliance_stateLayers(game,player,def),reached=(def.milestones||[]).filter(n=>layers>=n);
@@ -44,7 +46,10 @@ export function alliance_lineup_value(game,player,ids,agenda){
  const actions=team.reduce((n,c)=>n+types.reduce((sum,type)=>sum+alliance_powerFor(routes,c.id,type,agenda,cap).power,0)/types.length,0);
  const economy=alliance_economy_preview(game,player,ids);
  // The CPU values the same payouts the settlement will produce; cash is utility, never interest.
- return actions+.15*(economy.cash+economy.income*Math.max(0,8-(game.round||1)))+economy.gains.reduce((n,g)=>n+g.add*.02,0);
+ const region=routes.find(x=>x.active&&x.regionalKey);
+ const plan=region&&regional_plan(game,player,team.map(c=>c.id),region);
+ const value=plan?plan.miracle*.12+(plan.expertise||0)+.3*(plan.count-2)+(plan.key==='Hamburg'?plan.orders*.15:0):0;
+ return value+actions+.15*(economy.cash+economy.income*Math.max(0,8-(game.round||1)))+economy.gains.reduce((n,g)=>n+g.add*.02,0);
 }
 function alliance_relevant(def,type,agenda){
  if(def.actions?.length&&!def.actions.includes(alliance_actionType(type)))return 0;
@@ -123,7 +128,7 @@ export function alliance_settle(game,player,deployedIds,actions,round=game.round
  if(!store.settlements[String(round)]){
   for(const gain of forecast.gains){
    const before=store.layers[gain.id]??gain.from;
-   const after=Math.min(alliance_definitions(game).find(r=>r.id===gain.id)?.layerCap??999,before+gain.add);
+   const after=Math.min(regional_limit(alliance_definitions(game).find(r=>r.id===gain.id)),before+gain.add);
    store.layers[gain.id]=after;
    gain.from=before;gain.to=after;gain.add=after-before;
   }

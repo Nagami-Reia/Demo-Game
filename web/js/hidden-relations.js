@@ -1,14 +1,15 @@
+import {deployment_limit} from './deployment-rules.js';
 import {is_neutral_chair} from './roles.js';
 import {alliance_preview,alliance_passive_generic} from './alliances.js';
 const hidden_number=n=>Number.isFinite(n)?Math.max(0,n):0;
-function hidden_team(game,player,ids){const wanted=new Set(ids||[]);return [...new Map((game.players[player]?.owned||[]).filter(c=>wanted.has(c.id)&&!is_neutral_chair(c)).map(c=>[c.id,c])).values()].slice(0,5);}
+function hidden_team(game,player,ids){const wanted=new Set(ids||[]);return [...new Map((game.players[player]?.owned||[]).filter(c=>wanted.has(c.id)&&!is_neutral_chair(c)).map(c=>[c.id,c])).values()].slice(0,deployment_limit(game.round));}
 export function hidden_preview(game,player,ids){
  const defs=game.data.hiddenRelations||[],team=hidden_team(game,player,ids),own=game.players[player]?.owned||[],selected=new Set(team.map(c=>c.id)),available=new Set(own.filter(c=>!is_neutral_chair(c)).map(c=>c.id));
  return defs.filter(d=>!d.blocked).map(d=>{
   const csu=d.id==='csu_bavaria',count=csu?team.filter(c=>c.party==='CSU').length:(d.members||[]).filter(id=>selected.has(id)).length;
   const availableCount=csu?own.filter(c=>c.party==='CSU'&&!is_neutral_chair(c)).length:(d.members||[]).filter(id=>available.has(id)).length;
   const threshold=d.threshold||2,active=count>=threshold;
-  return {...d,count,threshold,availableCount,active,baseCash:csu?[0,0,4,11,21,36][count]:d.effects?.cashRound||0};
+  return {...d,count,threshold,availableCount,active,baseCash:csu?[0,0,4,11,21,36][Math.min(5,count)]:d.effects?.cashRound||0};
  }).filter(r=>r.count>0||r.availableCount>=r.threshold);
 }
 export function hidden_begin(game,player,ids,normal=alliance_preview(game,ids,player)){

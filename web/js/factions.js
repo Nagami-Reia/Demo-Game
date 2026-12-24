@@ -1,3 +1,5 @@
+import {cash_award} from './economy.js';
+import {deployment_limit} from './deployment-rules.js';
 import {match_round_limit} from './crisis.js';
 import {round_recruitment_excluded} from './recruitment.js';
 // Faction passives are fictional game rules, separate from real party platforms.
@@ -156,7 +158,7 @@ export function faction_invest(game,player,domain){
 
 export function faction_ai_invest(game,player){
  const p=game.players[player];
- if(p.party!=='CSU'||p.cash<(p.owned.length<5?22:17))return;
+ if(p.party!=='CSU'||p.cash<(p.owned.length<deployment_limit(game.round)?22:17))return;
  const domains=faction_regional_domains.toSorted((a,b)=>p.owned.filter(c=>c.domains?.includes(a)).length-p.owned.filter(c=>c.domains?.includes(b)).length);
  const domain=domains.find(d=>faction_can_invest(game,player,d));
  if(domain)faction_invest(game,player,domain);
@@ -188,7 +190,7 @@ export function faction_training_bonus(player,card,action,round){
 
 export function faction_ai_train(game,player){
  const p=game.players[player];
- if(p.cash<(p.owned.length<5?28:21))return;
+ if(p.cash<(p.owned.length<deployment_limit(game.round)?28:21))return;
  const candidates=faction_trainable(game,player);
  const value=c=>Math.max(c.leadership??3,c.expertise??3)+(c.domains?.length||0)*.2;
  const card=candidates.toSorted((a,b)=>value(b)-value(a))[0];
@@ -257,7 +259,7 @@ export function faction_settle(game,player,team,trace,alliances,version=2){
  }
  if(cash)events.push({key:'compromise_refund',value:cash});
  if(score)events.push({key:'grassroots_reward',value:score});
- p.cash+=cash;
+ cash_award(game,player,'党派返还',cash,game.round>=match_round_limit(game));
  return {events,score,poll,cash};
 }
 

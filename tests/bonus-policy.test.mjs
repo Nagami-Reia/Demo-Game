@@ -1,0 +1,20 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {Game} from '../web/js/controller.js';import {make_bonus_pair,finalize_bonus} from '../web/js/bonus-auction.js';import {begin_environment} from '../web/js/environment.js';import {policy_outcome,policy_relation} from '../web/js/policy.js';
+const data=Object.fromEntries(['roster','agendas','events','leadership','offices'].map(k=>[k,JSON.parse(fs.readFileSync(new URL(`../data/${k}.json`,import.meta.url)))]));data.platforms=JSON.parse(fs.readFileSync(new URL('../data/policy-platforms.json',import.meta.url)));data.policyRelations=JSON.parse(fs.readFileSync(new URL('../data/policy-relations.json',import.meta.url)));
+test('both balances expire and permanent income survives funding',()=>{let g=new Game(data,'SPD',1);assert.equal(g.players[0].cash,8);g.players[0].cash=7;g.players[0].income=2;g.players[1].cash=90;g.players[1].income=1;g.funding();assert.deepEqual(g.logs.filter(row=>row.kind==='funding').at(-1).players.map(p=>p.cash),[10,9]);});
+test('public event lasts two rounds and is not re-applied as a fresh shock',()=>{let g=new Game(data,'CDU',4);g.activeWorld.untilRound=3;let id=g.socialEvent.id,count=g.polls.processed.length;g.round=2;begin_environment(g);assert.equal(g.socialEvent.id,id);assert.equal(g.polls.processed.length,count);assert.equal(g.logs.at(-1).kind,'social_continues');});
+test('bonus pair is distinct canonical T5 people and no T6 is enabled',()=>{let g=new Game(data,'SPD',2);g.round=6;let pair=make_bonus_pair(g);assert.equal(pair.cards.length,2);assert(pair.cards.every(c=>c.tier===5));assert.notEqual(pair.cards[0].id,pair.cards[1].id);assert.equal(pair.cards[0].party,'SPD');assert.equal(pair.cards[1].party,g.players[1].party);});
+test('same winner keeps one, gets exact other price refunded, discarded person leaves pool',()=>{let g=new Game(data,'SPD',2);g.round=2;g.rare=make_bonus_pair(g);let [a,b]=g.rare.cards;g.rare.awards=[{winner:0,card:a,price:4},{winner:0,card:b,price:7}];g.used.push(a.id,b.id);g.players[0].cash=1;let n=g.players[0].owned.length;finalize_bonus(g,a.id);assert.equal(g.players[0].cash,8);assert.equal(g.players[0].owned.length,n+1);assert(g.players[0].owned.some(c=>c.id===a.id));assert(!g.players[0].owned.some(c=>c.id===b.id));assert(g.used.includes(b.id));assert.throws(()=>finalize_bonus(g,a.id));});
+test('different winners each retain their own card without refund',()=>{let g=new Game(data,'SPD',2);g.rare=make_bonus_pair(g);g.rare.awards=g.rare.cards.map((card,winner)=>({winner,card,price:4}));let before=g.players.map(p=>p.cash);finalize_bonus(g);assert.deepEqual(g.players.map(p=>p.cash),before);assert(g.players.every(p=>p.owned.length===2));});
+test('distinct policy targets score separately and party relations stay issue-specific',()=>{let g=new Game(data,'SPD',2);g.players[1].party='AfD';g.agenda={domain:'social',procedure:'law',policy:{axis:'welfare',proposalDirection:1}};let r=policy_outcome(g,[40,20],[]);assert.notEqual(r.target[0],r.target[1]);assert.notEqual(r.goalScores[0],r.goalScores[1]);let relation=policy_relation('CDU','AfD',{domain:'security',policy:{axis:'migration'}},data.platforms,data.policyRelations);assert(relation.cooperation<.2);assert(Number.isFinite(relation.bonus));});
+test('first special pair is truly T4, second is truly T5; both carry the extra effect',()=>{for(const [round,tier] of [[3,4],[6,5]]){const g=new Game(data,'CDU',5);g.round=round;const p=make_bonus_pair(g);assert.equal(p.cards.length,2);assert(p.cards.every(c=>c.tier===tier&&c.specialEffect?.amount===.6));}});
+test('cash consumables pay once after unused cash expires',()=>{
+ const g=new Game(data,'SPD',1),p=g.players[0];
+ p.owned=[data.roster.find(c=>c.party==='SPD'&&!c.neutralChair)];
+ p.equipment.inventory.push({uid:1,id:'coin'},{uid:2,id:'emergency_fund'});
+ for(const uid of [1,2])g.command('equipment_assign',{uid,id:p.owned[0].id});
+ p.cash=49;p.income=2;
+ g.funding();
+ assert.equal(p.cash,8+2+1+3);
+ g.funding();
+ assert.equal(p.cash,8+2);
+});

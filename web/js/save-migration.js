@@ -17,6 +17,20 @@ function normalize_saved_alliance_layers(game,data){
 // Old auctions invented special tiers. Resume with the same canonical person
 // everywhere, including unresolved paired auctions; historic results stay intact.
 export function normalize_saved_cards(game,data){
+ // Keep the actual mid-round wallet. Never replay funding or earlier bonuses.
+ for(const p of game.players)if(!p.cashBook&&Number.isFinite(p.cash)){
+  p.cashBook={round:game.round,expired:0,gap:0,balance:p.cash,entries:[{label:'旧存档余额',amount:p.cash,balance:p.cash}],advanced:{},pending:[]};
+ }
+ const aliases=data.caucusAliases||{};
+ for(const p of game.players){
+  for(const store of [p.alliances?.layers,p.alliances?.paidIncome]){
+   for(const id of Object.keys(store||{})){
+    const target=aliases[id];
+    if(target&&id!==target){store[target]=(store[target]||0)+store[id];delete store[id];}
+   }
+  }
+ }
+ for(const plan of Object.values(game.tacticalPlans||{}))if(aliases[plan?.authorization])plan.authorization=aliases[plan.authorization];
  normalize_saved_alliance_layers(game,data);
  const byId=new Map(data.roster.map(c=>[c.id,c]));
  const canonical=c=>{if(!c)return c;const base=byId.get(c.id)||{...c,offices:[],mandate:null};return c.edition==='special'&&['leadership','negotiation','expertise','oratory'].includes(c.specialEffect?.stat)?{...base,edition:'special',specialEffect:{stat:c.specialEffect.stat,amount:Math.min(.6,Math.max(0,c.specialEffect.amount||0))}}:base;};

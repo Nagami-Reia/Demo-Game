@@ -4,7 +4,7 @@ import {news_recruit_value,news_action_effect} from './news-effects.js';
 import {opposition_active} from './opposition-skills.js';
 import {can_recruit} from './party-relations.js';
 import {hidden_lineup_value} from './hidden-relations.js';
-import {MAX_DEPLOYMENT} from './deployment-rules.js';
+import {deployment_limit} from './deployment-rules.js';
 import {alliance_lineup_value} from './alliances.js';
 import {institution_effect} from './institution-effects.js';
 import {agenda_weights} from './agenda-domains.js';
@@ -122,13 +122,13 @@ function shortlist(cards,domain,party,role) {
 function keyFor(owned,party) {
   return JSON.stringify([party,owned.map(c=>[identity(c),c.id,c.party,c.domains,c.mandate,c.offices,c.edition,c.specialEffect,c.institutionalRoles,c.links,c.backgrounds,...['resources','leadership','tier','oratory','negotiation','expertise','resilience'].map(k=>c[k])]).sort((a,b)=>String(a[1]).localeCompare(String(b[1])))]);
 }
-function bestValues(owned,party) {
-  const key=keyFor(owned,party);
+function bestValues(owned,party,capacity) {
+  const key=capacity+':'+keyFor(owned,party);
   if(cache.has(key))return cache.get(key);
   const result=Object.fromEntries(DOMAIN_KEYS.map(d=>[d,0]));
   // One bounded combination traversal evaluates all six agenda possibilities.
   const pool=shortlist(owned,null,party,'opposition');
-  if(pool.length)for(const group of combinations(pool,Math.min(MAX_DEPLOYMENT,pool.length)))for(const d of DOMAIN_KEYS)result[d]=Math.max(result[d],lineupValue(group,d,party));
+  if(pool.length)for(const group of combinations(pool,Math.min(capacity,pool.length)))for(const d of DOMAIN_KEYS)result[d]=Math.max(result[d],lineupValue(group,d,party));
   if(cache.size>=128)cache.delete(cache.keys().next().value);
   cache.set(key,result);return result;
 }
@@ -167,7 +167,7 @@ export function card_value(card,owned,party,round_no,policyContext={}) {
   for(const d of PARTY_DOMAINS[party]??[])weights[d]=1.6;
   const priorities=policyContext.platforms?.[party]?.priorities;
   if(priorities)for(const d of DOMAIN_KEYS)if(Number.isFinite(priorities[d]))weights[d]=.5+1.5*Math.max(0,Math.min(1,priorities[d]));
-  const before=bestValues(owned,party),after=bestValues([...owned,card],party);
+  const before=bestValues(owned,party,deployment_limit(round_no)),after=bestValues([...owned,card],party,deployment_limit(round_no));
   let gains=0,total=0;
   for(const [d,w]of Object.entries(weights)){gains+=w*Math.max(0,after[d]-before[d]);total+=w;}
   const covered=new Set(owned.flatMap(c=>[...domains(c)]));
@@ -198,15 +198,16 @@ export function auction_decision(card,owned,party,round_no,cash,opponent_owned=[
   const novel=[...domains(card)].filter(d=>!coverage.has(d));
   const leaderGain=number(card,'leadership')-Math.max(0,...roster.map(c=>number(c,'leadership')));
   const ranked=roster.map(c=>strength(c,party)).sort((a,b)=>b-a);
-  const competitive=strength(card,party)>=(ranked[Math.min(MAX_DEPLOYMENT-1,ranked.length-1)]??0)*.85;
-  const depthGap=competitive&&roster.length<MAX_DEPLOYMENT+5&&[...domains(card)].some(d=>(coverage.get(d)??0)<2);
+  const competitive=strength(card,party)>=(ranked[Math.min(deployment_limit(round_no)-1,ranked.length-1)]??0)*.85;
+  const depthGap=competitive&&roster.length<deployment_limit(round_no)+5&&[...domains(card)].some(d=>(coverage.get(d)??0)<2);
   const trailing=Number.isFinite(context.scoreGap)&&context.scoreGap<0;
   const penalty=Number.isFinite(context.pollDebuff)?Math.max(0,context.pollDebuff):0;
   const bonusAuction=context.bonusAuction===true;
   const totalRounds=Number.isInteger(context.totalRounds)&&context.totalRounds>0?context.totalRounds:8;
   // Scheduled special rounds have two extra lots, only if a real pair remains.
   const bonusScheduled=context.bonusScheduled??is_bonus_round(round_no);
-  const finalAuction=round_no>=totalRounds&&(bonusAuction?context.slot===2:context.slot===3&&!bonusScheduled);
+  const lastLot=bonusAuction?context.slot===2:context.slot===3&&!bonusScheduled;
+  const finalAuction=round_no>=totalRounds&&lastLot;
   const bonusTier=bonusAuction&&number(card,'tier')>=4;
   const mandate=validMandate(card);
   const defendLeader=mandate?.scope==='fraktion'&&caucus_key(card.party)===caucus_key(party);
@@ -214,7 +215,7 @@ export function auction_decision(card,owned,party,round_no,cash,opponent_owned=[
   let branch='incremental_upgrade',floorValue=0,reasons=['marginal_lineup_gain'];
   if(defendLeader){branch='defend_caucus_leader';floorValue=price+2+Math.min(4,mandate.influence*4)+Math.min(2,Math.max(0,totalRounds-round_no)*.3);reasons=['protect_own_caucus_organization','verified_fraktion_mandate','avoid_persistent_organization_loss'];}
   else if(raidLeader){branch='contest_opponent_leader';floorValue=price+Math.min(2,mandate.influence*2);reasons=['contest_public_opponent_caucus_leader','verified_fraktion_mandate'];}
-  else if(roster.length<MAX_DEPLOYMENT){branch='roster_fill';floorValue=price+1;reasons=['complete_deployment_lineup'];}
+  else if(roster.length<deployment_limit(round_no)){branch='roster_fill';floorValue=price+1;reasons=['complete_deployment_lineup'];}
   else if(novel.length){branch='domain_gap';floorValue=price+1;reasons=['uncovered_policy_domain'];}
   else if(leaderGain>=1&&competitive){
     const mandate=mandatePremium(card);
@@ -236,9 +237,8 @@ export function auction_decision(card,owned,party,round_no,cash,opponent_owned=[
   const denial=Math.min(Math.max(value,.5)*.35,opponentGain*.3);
   if(denial>=.5)reasons.push('deny_public_roster_improvement');
   let willingness=Math.max(floorValue,value*1.05+denial+(trailing?Math.min(1.5,value*.2):0));
-  // Cash now carries forward. Every nonterminal bid retains future value,
-  // especially ahead of the publicly scheduled high-tier auction.
-  let ceiling=Math.max(price,Math.floor(funds*(value>=8?.9:roster.length<MAX_DEPLOYMENT?.8:.75)));
+  // Reserve for later lots this round and post-auction actions.
+  let ceiling=Math.max(price,Math.floor(funds*(value>=8?.9:roster.length<deployment_limit(round_no)?.8:.75)));
   if(defendLeader||raidLeader)ceiling=Math.max(price,funds-2);
   if(bonusTier){
     willingness+=Math.min(2,Math.max(.5,value*.25));
@@ -246,16 +246,16 @@ export function auction_decision(card,owned,party,round_no,cash,opponent_owned=[
     reasons.push('compete_for_useful_bonus_high_tier');
   }
   if(!bonusAuction&&bonusScheduled&&!defendLeader){
-    const reserve=roster.length<MAX_DEPLOYMENT?2:4;
+    const reserve=roster.length<deployment_limit(round_no)?2:4;
     ceiling=Math.min(ceiling,Math.max(0,funds-reserve));
     reasons.push('reserve_for_scheduled_high_tier_auction');
   }
   // Surplus is useful only if the card improves a live route. Release it as
   // remaining public purchase opportunities shrink, rather than saving forever.
-  if(value>=.65&&roster.length>=MAX_DEPLOYMENT){const lots=Math.max(1,(totalRounds-round_no)*3+Math.max(0,4-(context.slot||1)));const surplus=Math.max(0,funds-12);const premium=Math.min(value*1.4,surplus/lots*1.8);willingness+=premium;if(premium>=1)reasons.push('spend_surplus_on_useful_upgrade');}
-  if(round_no<=2&&roster.length<MAX_DEPLOYMENT&&!defendLeader){const missingAfter=Math.max(0,MAX_DEPLOYMENT-1-roster.length);ceiling=Math.min(ceiling,Math.max(price,funds-missingAfter*3),price+3);reasons.push('protect_early_deployment_budget');}
+  if(value>=.65&&roster.length>=deployment_limit(round_no)){const lots=Math.max(1,(bonusAuction?3:4+(bonusScheduled?2:0))-(context.slot||1));const surplus=Math.max(0,funds-12);const premium=Math.min(value*1.4,surplus/lots*1.8);willingness+=premium;if(premium>=1)reasons.push('spend_surplus_on_useful_upgrade');}
+  if(round_no<=2&&roster.length<deployment_limit(round_no)&&!defendLeader){const missingAfter=Math.max(0,deployment_limit(round_no)-1-roster.length);ceiling=Math.min(ceiling,Math.max(price,funds-missingAfter*3),price+3);reasons.push('protect_early_deployment_budget');}
   if(finalAuction){ceiling=funds;willingness+=Math.min(1.5,Math.max(.5,value*.15));reasons.push('final_game_auction_no_future_budget_value');if(branch==='incremental_upgrade')branch='final_auction';}
-  else reasons.push('carry_cash_without_interest');
+  else if(lastLot){ceiling=Math.max(ceiling,funds-2);reasons.push('last_card_no_future_auction_reserve');}
   if(refund)reasons.push('regional_recruit_refund');
   const limit=Math.min(ceiling+refund,Math.floor(willingness)+refund);
   if(limit<price)return result(0,'price_exceeds_value',...reasons,'save_for_better_card');
@@ -275,8 +275,8 @@ export function should_upgrade(level,cost,cash,bonus,round_no,total_rounds=8) {
     (cash>=cost*2+reserve?Math.min(6,remaining*1.5):0);
   return bonus*remaining+Math.min(2.5,remaining*.4)+recruitAccess>=cost*1.15;
 }
-export function choose_deployment(owned,agenda,limit=MAX_DEPLOYMENT,party='',role='opposition',policyContext={}) {
-  const count=Math.min(MAX_DEPLOYMENT,Math.max(0,Math.trunc(limit)),unique(owned).length);
+export function choose_deployment(owned,agenda,limit=Infinity,party='',role='opposition',policyContext={}) {
+  const count=Math.min(deployment_limit(policyContext.allianceGame?.round),Math.max(0,Math.trunc(limit)),unique(owned).length);
   if(!count)return [];
   const weights=agenda_weights(agenda);
   const primary=Object.entries(weights).sort((a,b)=>b[1]-a[1])[0]?.[0];

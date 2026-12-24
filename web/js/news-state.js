@@ -1,3 +1,4 @@
+import {cash_note} from './economy.js';
 import {active_crisis} from './crisis.js';
 import {news_active,news_modifier} from './news-effects.js';
 import {update_polls,refresh_poll_pressure} from './environment.js';
@@ -26,7 +27,7 @@ export function acknowledge_news(game){
  const edition=game.news?.edition;if(!edition||edition.round!==game.round)throw Error('news_unavailable');if(edition.startApplied)return;
  const pollChanges={},start=[];
  game.players.forEach((owner,player)=>{
-  const income=news_modifier(game,player,'income'),poll=news_modifier(game,player,'poll',{newOnly:true});const cash=Math.max(-owner.cash,Math.sign(income.value)*Math.round(Math.abs(income.value)));owner.cash+=cash;
+  const income=news_modifier(game,player,'income'),poll=news_modifier(game,player,'poll',{newOnly:true});const cash=Math.max(-owner.cash,Math.sign(income.value)*Math.round(Math.abs(income.value)));owner.cash+=cash;cash_note(owner,'新闻影响');
   if(['CDU','CSU'].includes(owner.party)){pollChanges.CDU=(pollChanges.CDU||0)+poll.value*22/28;pollChanges.CSU=(pollChanges.CSU||0)+poll.value*6/28;}else pollChanges[owner.party]=(pollChanges[owner.party]||0)+poll.value;
   start.push({player,cash,poll:poll.value,events:[...income.contributions,...poll.contributions]});
  });

@@ -1,3 +1,5 @@
+import {cash_note} from './economy.js';
+import {regional_limit} from './regional.js';
 import {alliance_passive_generic} from './alliances.js';
 import {equipment_open} from './equipment-shop.js';
 
@@ -7,7 +9,7 @@ export function character_trait(game,id){
 export function trait_own_routes(game,player,id){
  const tags=new Set((game.data.allianceTags||[]).filter(row=>row.id===id).flatMap(row=>row.tags||[]));
  const layers=game.players[player].alliances?.layers||{};
- return (game.data.allianceDefinitions||[]).filter(route=>tags.has(route.id)&&!alliance_passive_generic(route)&&(route.layerCap??999)>0)
+ return (game.data.allianceDefinitions||[]).filter(route=>tags.has(route.id)&&!alliance_passive_generic(route)&&(regional_limit(route))>0)
   .map(route=>({...route,layers:layers[route.id]||0})).toSorted((a,b)=>a.layers-b.layers||a.id.localeCompare(b.id));
 }
 function trait_store(game,player){
@@ -22,12 +24,25 @@ function trait_event(game,player,rt,event){
  const card=game.players[player].owned.find(c=>c.id===event.source);
  game.log?.('character_trait',{player,...event,name:card?.displayName||card?.name||event.source});
 }
+// Personal growth belongs to one player and one card, never to the alliance ledger.
+function trait_opening_layers(game,player,id){
+ if(character_trait(game,id)?.personalGrowth)return game.players[player].traits?.personalLayers?.[id]??0;
+ return Math.max(0,...trait_own_routes(game,player,id).map(r=>r.layers));
+}
 function trait_gain(game,player,id,amount,rt){
- const route=trait_own_routes(game,player,id).find(r=>r.layers<(r.layerCap??999));
+ if(character_trait(game,id)?.personalGrowth){
+  const layers=trait_store(game,player).personalLayers??={};
+  const from=layers[id]??0,to=Math.min(100,from+amount);
+  if(to<=from)return;
+  layers[id]=to;
+  trait_event(game,player,rt,{source:id,kind:'layers',personal:true,name:{zh:'个人成长',en:'Personal growth',de:'Persönliche Entwicklung'},amount:to-from,from,to});
+  return;
+ }
+ const route=trait_own_routes(game,player,id).find(r=>r.layers<(regional_limit(r)));
  if(!route)return;
  const state=game.players[player].alliances??={layers:{},credited:{},milestones:{}};
  state.layers??={};
- const after=Math.min(route.layerCap??999,route.layers+amount),add=after-route.layers;
+ const after=Math.min(regional_limit(route),route.layers+amount),add=after-route.layers;
  state.layers[route.id]=after;
  trait_event(game,player,rt,{source:id,kind:'layers',route:route.id,name:route.name,amount:add,from:route.layers,to:after});
 }
@@ -37,7 +52,7 @@ function trait_trigger(game,player,def,rt){
  rt.counts[def.id]=count+1;
  trait_gain(game,player,def.id,def.amount,rt);
  if(def.cash){
-  game.players[player].cash+=def.cash;
+  game.players[player].cash+=def.cash;cash_note(game.players[player],'人物特质');
   trait_event(game,player,rt,{source:def.id,kind:'cash',amount:def.cash});
  }
  if(def.item&&!count){
@@ -64,7 +79,7 @@ export function trait_prepare(game,player,ids){
  const events=rt.events||[];
  Object.assign(rt,{version:2,prepared:true,settled:false,ids:[...ids],events,seen:{},counts:{},efficiencyLayers:{}});
  // Freeze efficiency for this round; layers produced now improve the next round.
- for(const id of ids)rt.efficiencyLayers[id]=Math.max(0,...trait_own_routes(game,player,id).map(r=>r.layers));
+ for(const id of ids)rt.efficiencyLayers[id]=trait_opening_layers(game,player,id);
  for(const id of ids){
   const def=character_trait(game,id);
   if(def?.trigger==='prepare')trait_trigger(game,player,def,rt);
@@ -96,8 +111,8 @@ export function trait_lineup_value(game,player,ids){
  return Math.min(2,ids.reduce((sum,id)=>{
   const def=character_trait(game,id);
   if(!def)return sum;
-  const own=trait_own_routes(game,player,id);
-  return sum+(own.length?.2:0)+(def.cash?.15:0)+(def.item?.15:0)+
-   (def.scaleAction?Math.min(.3,Math.max(0,...own.map(r=>r.layers))*.003):0);
+  const grows=def.personalGrowth||trait_own_routes(game,player,id).length;
+  return sum+(grows?.2:0)+(def.cash?.15:0)+(def.item?.15:0)+
+   (def.scaleAction?Math.min(.3,trait_opening_layers(game,player,id)*.003):0);
  },0));
 }
