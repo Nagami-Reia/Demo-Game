@@ -125,15 +125,16 @@
         "de": "Am Vorbereitungsende"
       },
       "text": {
-        "zh": "自身层数最低的成长盟约+8层。每轮最多1次。每轮首次触发获得1件物品。",
-        "en": "Add 8 layers to your own lowest-layer growth alliance. Up to 1 times per round. The first trigger each round grants one item.",
-        "de": "+8 Stufen für das eigene niedrigste Wachstumsbündnis. Höchstens 1-mal je Runde. Die erste Auslösung je Runde gewährt einen Gegenstand."
+        "zh": "获得时及每轮准备结束时各增加 8 层个人成长，最多 100 层。每 10 层提升 5% 质询效率，最多 50%。准备时增加的层数于下轮生效。每轮准备时另获 1 件物品。",
+        "en": "Gain 8 personal layers on acquisition and once per round at preparation (max 100). Every 10 layers grant +5% scrutiny efficiency, up to 50%. Preparation gains apply next round. Gain one item each preparation.",
+        "de": "Beim Erhalt und einmal je Runde zum Abschluss der Vorbereitung je 8 persönliche Stufen (max. 100). Je 10 Stufen +5 % auf Kontrolle, bis zu 50 %. In der Vorbereitung erworbene Stufen wirken ab der nächsten Runde. Dazu ein Gegenstand je Vorbereitung."
       },
       "amount": 8,
       "limit": 1,
       "cash": 0,
       "item": "note",
-      "scaleAction": null
+      "scaleAction": "scrutinize",
+      "personalGrowth": true
     },
     {
       "id": "mdb_Luigi_Pantisano",
@@ -144,15 +145,16 @@
         "de": "Am Vorbereitungsende"
       },
       "text": {
-        "zh": "自身层数最低的成长盟约+8层。每轮最多1次。自身层数最高的成长盟约每有10层，协调效率+5%，最多+50%。",
-        "en": "Add 8 layers to your own lowest-layer growth alliance. Up to 1 times per round. Every 10 layers in your own highest-layer growth alliance gives +5% coordination efficiency, up to +50%.",
-        "de": "+8 Stufen für das eigene niedrigste Wachstumsbündnis. Höchstens 1-mal je Runde. Je 10 Stufen im eigenen höchsten Wachstumsbündnis +5% Koordination-Effizienz, höchstens +50%."
+        "zh": "获得时及每轮准备结束时各增加 8 层个人成长，最多 100 层。每 10 层提升 5% 协调效率，最多 50%。准备时增加的层数于下轮生效。",
+        "en": "Gain 8 personal layers on acquisition and once per round at preparation (max 100). Every 10 layers grant +5% coordination efficiency, up to 50%. Preparation gains apply next round.",
+        "de": "Beim Erhalt und einmal je Runde zum Abschluss der Vorbereitung je 8 persönliche Stufen (max. 100). Je 10 Stufen +5 % auf Koordination, bis zu 50 %. In der Vorbereitung erworbene Stufen wirken ab der nächsten Runde."
       },
       "amount": 8,
       "limit": 1,
       "cash": 0,
       "item": null,
-      "scaleAction": "coordinate"
+      "scaleAction": "coordinate",
+      "personalGrowth": true
     },
     {
       "id": "Frei",

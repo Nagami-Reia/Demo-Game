@@ -239,7 +239,6 @@
       1,
       2
     ],
-    "layerCap": 999,
     "domains": [
       "economy",
       "climate"
@@ -264,7 +263,8 @@
     ],
     "legacyLinkIds": [
       "regional_3"
-    ]
+    ],
+    "regionalKey": "Brandenburg"
   },
   {
     "id": "working_group_cc6f195f882f",
@@ -637,7 +637,6 @@
       1,
       2
     ],
-    "layerCap": 999,
     "domains": [
       "economy",
       "climate"
@@ -661,7 +660,8 @@
     ],
     "legacyLinkIds": [
       "regional_13"
-    ]
+    ],
+    "regionalKey": "Sachsen-Anhalt"
   },
   {
     "id": "working_group_ed7a2e23ab87",
@@ -1212,7 +1212,6 @@
       1,
       2
     ],
-    "layerCap": 999,
     "domains": [
       "economy",
       "climate"
@@ -1248,7 +1247,8 @@
     ],
     "legacyLinkIds": [
       "regional_8"
-    ]
+    ],
+    "regionalKey": "Niedersachsen"
   },
   {
     "id": "working_group_cb521ac80e1b",
@@ -1920,7 +1920,6 @@
       1,
       2
     ],
-    "layerCap": 999,
     "domains": [
       "foreign",
       "social"
@@ -1944,7 +1943,8 @@
     ],
     "legacyLinkIds": [
       "regional_7"
-    ]
+    ],
+    "regionalKey": "Mecklenburg-Vorpommern"
   },
   {
     "id": "social_group_be95189f46e7",
@@ -2288,7 +2288,6 @@
       1,
       3
     ],
-    "layerCap": 999,
     "domains": [
       "economy",
       "social"
@@ -2330,7 +2329,8 @@
     ],
     "legacyLinkIds": [
       "regional_9"
-    ]
+    ],
+    "regionalKey": "Nordrhein-Westfalen"
   },
   {
     "id": "working_group_a2bf2d75c59e",
@@ -2467,7 +2467,6 @@
       2,
       3
     ],
-    "layerCap": 999,
     "domains": [
       "economy",
       "digital"
@@ -2513,7 +2512,8 @@
     "incomeMinTier": 3,
     "legacyLinkIds": [
       "regional_1"
-    ]
+    ],
+    "regionalKey": "Bayern"
   },
   {
     "id": "working_group_9368d5b99901",
@@ -3425,7 +3425,6 @@
       1,
       2
     ],
-    "layerCap": 999,
     "domains": [
       "economy",
       "digital"
@@ -3464,7 +3463,8 @@
     ],
     "legacyLinkIds": [
       "regional_0"
-    ]
+    ],
+    "regionalKey": "Baden-Württemberg"
   },
   {
     "id": "policy_domain_8334e67f0383",
@@ -4047,7 +4047,6 @@
       1,
       2
     ],
-    "layerCap": 999,
     "domains": [
       "climate",
       "foreign"
@@ -4074,7 +4073,8 @@
     ],
     "legacyLinkIds": [
       "regional_14"
-    ]
+    ],
+    "regionalKey": "Schleswig-Holstein"
   },
   {
     "id": "state_3826c3e0c9d3",
@@ -4107,7 +4107,6 @@
       1,
       2
     ],
-    "layerCap": 999,
     "domains": [
       "economy",
       "social"
@@ -4138,7 +4137,8 @@
     ],
     "legacyLinkIds": [
       "regional_10"
-    ]
+    ],
+    "regionalKey": "Rheinland-Pfalz"
   },
   {
     "id": "working_group_2180c606f6ce",
@@ -5132,7 +5132,6 @@
       1,
       2
     ],
-    "layerCap": 999,
     "domains": [
       "security",
       "digital"
@@ -5159,7 +5158,8 @@
     "extraCoordinationPower": 0.25,
     "legacyLinkIds": [
       "regional_2"
-    ]
+    ],
+    "regionalKey": "Berlin"
   },
   {
     "id": "state_4887023adf28",
@@ -5192,7 +5192,6 @@
       1,
       2
     ],
-    "layerCap": 999,
     "domains": [
       "digital",
       "social"
@@ -5215,7 +5214,8 @@
     ],
     "legacyLinkIds": [
       "regional_15"
-    ]
+    ],
+    "regionalKey": "Thüringen"
   },
   {
     "id": "working_group_3a1360e954c0",
@@ -5396,7 +5396,6 @@
       1,
       2
     ],
-    "layerCap": 999,
     "domains": [
       "economy",
       "foreign"
@@ -5419,7 +5418,8 @@
     ],
     "legacyLinkIds": [
       "regional_11"
-    ]
+    ],
+    "regionalKey": "Saarland"
   },
   {
     "id": "working_group_502bf706a3f9",
@@ -5599,7 +5599,6 @@
       1,
       2
     ],
-    "layerCap": 999,
     "domains": [
       "foreign",
       "economy"
@@ -5621,14 +5620,10 @@
       "https://www.spdfraktion.de/landesgruppen-spd-bundestagsfraktion",
       "https://www.gruene-bundestag.de/abgeordnete/"
     ],
-    "cashByTier": [
-      0,
-      0,
-      2
-    ],
     "legacyLinkIds": [
       "regional_5"
-    ]
+    ],
+    "regionalKey": "Hamburg"
   },
   {
     "id": "state_9b34e26eb58b",
@@ -5661,7 +5656,6 @@
       1,
       2
     ],
-    "layerCap": 999,
     "domains": [
       "digital",
       "economy"
@@ -5687,7 +5681,8 @@
     ],
     "legacyLinkIds": [
       "regional_12"
-    ]
+    ],
+    "regionalKey": "Sachsen"
   },
   {
     "id": "social_group_09e2862f1429",
@@ -5760,7 +5755,6 @@
       1,
       2
     ],
-    "layerCap": 999,
     "domains": [
       "foreign",
       "economy"
@@ -5782,7 +5776,8 @@
     ],
     "legacyLinkIds": [
       "regional_4"
-    ]
+    ],
+    "regionalKey": "Bremen"
   },
   {
     "id": "working_group_efc8689ed9f8",
@@ -8313,9 +8308,9 @@
     "category": "special",
     "threshold": 2,
     "description": {
-      "zh": "来自有源职责的游戏属性；不代表人物真实个性。",
-      "en": "Game classification based on sourced duties.",
-      "de": "Spielattribut aus belegten Aufgaben."
+      "zh": "周一拟稿、周二咨询时预演单项修订。2 人看风险，3 人追加失约数，4 人追加我方支持率估计。",
+      "en": "Preview revisions. 2 members show risk, 3 add broken commitments, 4 add estimated support.",
+      "de": "Änderungen prüfen. Ab 2 Risiko, ab 3 gebrochene Zusagen, ab 4 geschätzte Zustimmung."
     }
   },
   {
@@ -8349,9 +8344,9 @@
     "category": "special",
     "threshold": 2,
     "description": {
-      "zh": "来自有源职责的游戏属性；不代表人物真实个性。",
-      "en": "Game classification based on sourced duties.",
-      "de": "Spielattribut aus belegten Aufgaben."
+      "zh": "成员联署时，2/3/4 人可争取 1/2/3 名观望者。周二由本盟约成员主持，可与已表态的异党成员分头动员。",
+      "en": "Co-sign to bring 1/2/3 undecided delegates on board at 2/3/4 members. A member can lead joint outreach with committed members from other parties.",
+      "de": "Mitzeichnung gewinnt bei 2/3/4 Mitgliedern 1/2/3 Unentschlossene. Mitglieder können mit Unterstützern anderer Parteien gemeinsam mobilisieren."
     }
   },
   {

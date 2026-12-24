@@ -2,6 +2,9 @@
   "schemaVersion": 1,
   "language": "zh",
   "scope": "current_week_speakers",
+  "status": "deprecated",
+  "productionEnabled": false,
+  "deprecationReason": "Withdrawn by user; German primary-source language research must precede replacement dialogue.",
   "textType": "fictional_adaptation",
   "sourceReview": "research/speech-style-source-review.md",
   "reference": {
