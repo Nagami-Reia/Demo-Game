@@ -23,6 +23,11 @@ def external_image(match):
  return 'url("'+name+'")'
 
 parts=['web/vendor/stronghold/shared/stateDelta.js','web/js/agenda-domains.js','web/js/roles.js','web/js/political-state.js','web/js/sandbox.js','web/js/policy.js','web/js/party-relations.js','web/js/combination-groups.js','web/js/profiles.js','web/js/auction-schedule.js','web/js/deployment-rules.js','web/js/opponent.js','web/js/factions.js','web/js/economy.js','web/js/environment.js','web/js/discipline.js','web/js/organization.js','web/js/personal-links.js','web/js/team-effects.js','web/js/institution-effects.js','web/js/scoring.js','web/js/simulation.js','web/js/recruitment.js','web/js/bonus-auction.js','web/js/controller.js','web/js/i18n.js','web/js/environment-view.js','web/js/replay-view.js','web/js/poll-chart.js','web/js/finale-view.js','web/js/result-view.js','web/js/save-migration.js','web/js/portraits.js','web/js/ui-motion.js','web/js/office-labels.js','web/js/app.js']
+parts.insert(parts.index('web/js/sandbox.js'),'web/js/pss-feedback.js')
+parts.insert(parts.index('web/js/simulation.js'),'web/js/contribution/group.js')
+parts.insert(parts.index('web/js/simulation.js'),'web/js/pss-routing.js')
+parts.insert(parts.index('web/js/app.js'),'web/js/week-scoring.js')
+parts.insert(parts.index('web/js/app.js'),'web/js/contribution/ballot.js')
 parts.insert(parts.index('web/js/opponent.js'),'web/js/opposition-skills.js')
 parts.insert(parts.index('web/js/opponent.js'),'web/js/news-effects.js')
 parts.insert(parts.index('web/js/controller.js'),'web/js/news-state.js')
@@ -53,6 +58,8 @@ parts.insert(parts.index('web/js/negotiation-phase.js'),'web/js/agenda-week.js')
 parts[0:0]=['web/js/equipment-data.js','web/js/equipment-shop.js','web/js/equipment-ui.js']
 data={k:json.loads((ROOT/'data'/f'{k}.json').read_text()) for k in ['roster','agendas','events','leadership','offices','relationships','backgrounds','policy-platforms','policy-relations','working-groups','regional-links','alliance-definitions','alliance-tags','hidden-relations','negotiation-scenes','news-events','character-traits','crises','tactical-effects','pss-profiles']}
 data['gameRecruitmentBans']=True
+for key,source in [('contributionRules','contribution-rules'),('effectDefinitions','effect-definitions')]:
+ data[key]=json.loads((ROOT/'data'/(source+'.json')).read_text())
 data['characterSpeech']=json.loads((ROOT/'data'/'character-speech.json').read_text())
 if data['characterSpeech'].get('status')=='deprecated' or data['characterSpeech'].get('productionEnabled') is False:
  data['characterSpeech']={k:v for k,v in data['characterSpeech'].items() if k!='profiles'}|{'profiles':{}}
@@ -74,7 +81,15 @@ if pages:
 data['platforms']=data.pop('policy-platforms');data['policyRelations']=data.pop('policy-relations')
 js='let CONTENT='+json.dumps(data,ensure_ascii=False).replace('</','<\\/')+';\n'
 parts.insert(0,'web/js/regional.js')
-parts.extend(['web/js/week-opponent.js','web/js/week.js'])
+parts.extend(['web/js/week-opponent.js','web/js/week-forecast.js','web/js/week.js'])
+# Isolate the PCS modules from legacy globals in the portable build.
+pcs_sources=['core/contracts','contribution/formula','contribution/ledger','effects/registry','effects/welle/core','effects/welle/RD-72/implementation','effects/schedule','integration/round-contributions']
+js+='const collectRoundContributions=(()=>{\n'
+for module in pcs_sources:
+ source=(ROOT/'web/js'/(module+'.js')).read_text()
+ source=re.sub(r'^import .*?;\s*$','',source,flags=re.M)
+ js+=re.sub(r'\bexport (?=(?:function|class|const) )','',source)+'\n'
+js+='return collectRoundContributions;})();\n'
 for name in parts:
  s=(ROOT/name).read_text();s=re.sub(r'^import .*?;\s*$','',s,flags=re.M);s=re.sub(r'\bexport (?=(const|(?:async )?function|class|let)\b)','',s)
  js+='\n'+s
